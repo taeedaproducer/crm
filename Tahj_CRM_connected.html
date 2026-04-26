@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Scheduled Client CRM</title>
+<style>
+:root{
+  --bg:#111111;
+  --s1:#191919;--s2:#202020;--s3:#272727;--s4:#2f2f2f;--s5:#383838;
+  --border:#303030;--border2:#3c3c3c;
+  --gold:#d4a843;--gold2:#f0c060;--gold3:#fad98a;
+  --red:#f0514a;--green:#3ecf85;--yellow:#f5c842;--blue:#4da8f5;--purple:#b08ef5;
+  --text:#efefef;--t2:#999999;--t3:#555555;
+  --r:14px;--rs:10px;--rxs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:14px;line-height:1.6;}
+
+/* HEADER */
+#header{background:var(--s1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:62px;gap:14px;}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0;}
+.brand-icon{width:36px;height:36px;border-radius:9px;background:linear-gradient(140deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 14px rgba(212,168,67,.35);}
+.brand-icon svg{width:18px;height:18px;fill:none;stroke:#000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.brand-text{display:flex;flex-direction:column;gap:1px;}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-0.4px;color:var(--text);white-space:nowrap;}
+.brand-name span{color:var(--gold2);}
+.brand-tag{font-size:10px;color:var(--t2);letter-spacing:0.7px;text-transform:uppercase;font-weight:500;}
+.header-center{flex:1;max-width:380px;}
+.search-box{display:flex;align-items:center;gap:9px;background:var(--s3);border:1.5px solid var(--border2);border-radius:var(--rs);padding:9px 15px;transition:all .2s;}
+.search-box:focus-within{border-color:var(--gold);background:var(--s4);}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-size:13.5px;flex:1;font-family:inherit;width:100%;}
+.search-box input::placeholder{color:var(--t3);}
+.search-icon{color:var(--t3);font-size:13px;flex-shrink:0;}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-size:12.5px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .2s;white-space:nowrap;letter-spacing:0.1px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;box-shadow:0 3px 14px rgba(212,168,67,.3);}
+.btn-gold:hover{box-shadow:0 5px 22px rgba(212,168,67,.48);transform:translateY(-1px);}
+.btn-ghost{background:var(--s4);color:var(--text);border:1.5px solid var(--border2);}
+.btn-ghost:hover{background:var(--s5);border-color:var(--border2);}
+.btn-green{background:rgba(62,207,133,.14);color:var(--green);border:1.5px solid rgba(62,207,133,.28);}
+.btn-green:hover{background:rgba(62,207,133,.24);}
+.btn-sm{padding:6px 13px;font-size:12px;}
+.btn-xs{padding:4px 9px;font-size:11.5px;}
+
+/* TABS */
+.tabs-bar{
+  display:flex;align-items:center;gap:3px;
+  padding:0 22px;height:46px;
+  background:var(--s1);border-top:1px solid var(--border);
+  overflow-x:auto;overflow-y:hidden;
+}
+.tabs-bar::-webkit-scrollbar{height:0;}
+.tab{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:8px;
+  font-size:12.5px;font-weight:700;
+  color:var(--t2);cursor:pointer;border:none;background:transparent;
+  font-family:inherit;white-space:nowrap;
+  transition:all .18s;letter-spacing:0.1px;flex-shrink:0;
+}
+.tab:hover{color:var(--text);background:var(--s3);}
+.tab.active{background:var(--s4);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--border2);}
+.tab.active .tab-label-text{color:var(--gold2);}
+.tab-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.tab-count{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--s5);color:var(--t3);transition:all .18s;}
+.tab.active .tab-count{background:rgba(212,168,67,.2);color:var(--gold2);}
+.tab-divider{width:1px;height:20px;background:var(--border2);margin:0 5px;flex-shrink:0;}
+
+/* LAYOUT */
+#main{max-width:1440px;margin:0 auto;padding:28px;}
+.page{display:none;}.page.active{display:block;}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px 18px;position:relative;overflow:hidden;transition:all .22s;cursor:default;}
+.kpi:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:0 10px 40px rgba(0,0,0,.35);}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r) var(--r) 0 0;}
+.kpi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:14px;flex-shrink:0;}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;}
+.kpi-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.1px;color:var(--t2);}
+.kpi-val{font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1;margin-bottom:6px;}
+.kpi-footer{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.kpi-sub{font-size:11.5px;color:var(--t2);flex:1;}
+.kpi-badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;}
+.kpi-glow{position:absolute;bottom:-24px;right:-24px;width:90px;height:90px;border-radius:50%;filter:blur(32px);opacity:.15;}
+
+/* DASH */
+.dash-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;}
+.dash-main{display:flex;flex-direction:column;gap:20px;}
+.dash-side{display:flex;flex-direction:column;gap:16px;}
+
+/* CHART CARD */
+.dash-chart-card{}
+
+/* KPI */
+
+/* CARDS */
+.card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.card-title{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;letter-spacing:-0.1px;}
+.card-title-dot{width:8px;height:8px;border-radius:50%;}
+.card-body{padding:16px 20px;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.pipeline-col{background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);}
+.pipeline-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+.pipeline-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+.pipeline-badge{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;}
+.pipeline-body{padding:10px;display:flex;flex-direction:column;gap:8px;}
+.pcard{background:var(--s3);border:1px solid var(--border2);border-radius:var(--rs);padding:13px 14px;cursor:pointer;transition:all .18s;}
+.pcard:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.25);}
+.pcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;}
+.pcard-name{font-size:12.5px;font-weight:700;line-height:1.35;}
+.pcard-amt{font-size:13px;font-weight:800;color:var(--gold2);flex-shrink:0;}
+.pcard-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.pcard-contact{font-size:11.5px;color:var(--t2);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* TABLE */
+.tbl-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;table-layout:fixed;}
+th{padding:7px 10px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);border-bottom:1.5px solid var(--border2);white-space:nowrap;background:var(--s2);}
+td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--s3);}
+tr{transition:background .1s;}
+/* Column widths */
+col.c-num{width:28px;}
+col.c-svc{width:120px;}
+col.c-detail{width:110px;}
+col.c-money{width:72px;}
+col.c-pay{width:68px;}
+col.c-date{width:95px;}
+col.c-time{width:58px;}
+col.c-contact{width:120px;}
+col.c-notes{width:90px;}
+col.c-acts{width:60px;}
+.td-r{text-align:right;}
+th.th-r{text-align:right;}
+td.td-num{color:var(--t3);font-size:11px;text-align:center;}
+td.td-svc{max-width:120px;overflow:hidden;}td.td-svc .stag,td .stag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;}
+.svc-editable{cursor:pointer;position:relative;}
+.td-detail{max-width:110px;}
+.dtag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700;color:var(--t2);background:rgba(255,255,255,.06);letter-spacing:.3px;}
+.svc-editable:hover{opacity:.8;outline:1px dashed rgba(255,255,255,.25);outline-offset:2px;}
+.svc-inline-picker{position:fixed;z-index:99999;background:var(--s3);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:200px;box-shadow:0 12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:3px;}
+.svc-inline-opt{padding:7px 11px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:.12s;color:var(--t1);}
+.svc-inline-opt:hover{background:var(--s2);}
+.svc-inline-head{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;padding:4px 11px 2px;}
+td.td-contact{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+td.td-notes{max-width:100px;font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+td.td-time{font-size:11.5px;color:var(--t2);text-align:center;white-space:nowrap;}
+.filter-tabs{display:flex;gap:5px;}
+.ft{padding:6px 13px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--t2);font-family:inherit;transition:all .15s;}
+.ft:hover{color:var(--text);border-color:var(--border2);background:var(--s3);}
+.ft.active{background:var(--gold);color:#000;border-color:var(--gold);box-shadow:0 2px 10px rgba(212,168,67,.3);}
+.sbtn{padding:6px 13px;border-radius:var(--rxs);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--t2);font-family:inherit;transition:all .15s;}
+.sbtn:hover{color:var(--text);}
+.sbtn.on{border-color:var(--gold);color:var(--gold2);}
+.pgn{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--border);}
+.pgn-info{font-size:12.5px;color:var(--t2);}
+.pgn-btns{display:flex;gap:5px;}
+.pb{width:32px;height:32px;border-radius:7px;border:1.5px solid var(--border2);background:transparent;color:var(--t2);font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.pb:hover{border-color:var(--gold2);color:var(--gold2);}
+.pb.active{background:var(--gold);color:#000;border-color:var(--gold);}
+.pb:disabled{opacity:.3;cursor:default;}
+.empty{text-align:center;padding:60px 20px;color:var(--t2);}
+.empty-icon{font-size:34px;margin-bottom:12px;}
+
+/* TAGS & BADGES */
+.stag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--rxs);font-size:12px;font-weight:700;letter-spacing:0.1px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.sv{background:rgba(77,168,245,.15);color:#7ec4ff;}
+.sm{background:rgba(176,142,245,.15);color:#cbb4ff;}
+.sph{background:rgba(52,211,153,.15);color:#5de0a4;}
+.spv{background:rgba(251,191,36,.15);color:#f9d44a;}
+.sw{background:rgba(212,168,67,.18);color:var(--gold2);}
+.sp{background:rgba(251,191,36,.15);color:#f9d44a;}
+.sr{background:rgba(245,200,66,.15);color:#f9d44a;}
+.so{background:rgba(150,150,150,.12);color:#aaaaaa;}
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:0.1px;}
+.b-paid{background:rgba(62,207,133,.16);color:#5de0a4;}
+.b-part{background:rgba(245,200,66,.16);color:#f9d44a;}
+.b-unp{background:rgba(240,81,74,.16);color:#ff7b75;}
+.am{font-size:13.5px;font-weight:800;}
+.am-t{color:var(--gold2);}
+.am-d{color:#5de0a4;}
+.am-b{color:#ff7b75;}
+.am-c{color:#5de0a4;}
+
+/* DATE PILLS */
+.dp{display:inline-flex;align-items:center;padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;}
+.dp-done{background:rgba(62,207,133,.16);color:#5de0a4;}
+.dp-tbd{background:rgba(150,150,150,.14);color:#aaaaaa;}
+.dp-past{background:rgba(62,207,133,.14);color:#5de0a4;}
+.dp-soon{background:rgba(245,200,66,.18);color:#f9d44a;}
+.dp-up{background:rgba(77,168,245,.16);color:#7ec4ff;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+/* CONTACT */
+.contact{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.contact a{color:#7ec4ff;text-decoration:none;font-size:12.5px;white-space:nowrap;}
+.contact a:hover{text-decoration:underline;}
+.contact span{font-size:12.5px;color:var(--t2);white-space:nowrap;}
+
+/* ACTIONS */
+.acts{display:flex;gap:5px;opacity:0;transition:.15s;}
+tr:hover .acts{opacity:1;}
+.ia{width:28px;height:28px;border-radius:6px;background:var(--s4);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:.15s;}
+.ia:hover{background:var(--s5);}
+.ia.del:hover{background:rgba(240,82,82,.15);color:#ff7b75;border-color:rgba(240,82,82,.3);}
+.ia.pay:hover{background:rgba(62,207,133,.15);color:#5de0a4;border-color:rgba(62,207,133,.3);}
+
+/* BARS (legacy kept for fallback) */
+.bars{display:flex;align-items:flex-end;gap:5px;height:120px;}
+.bg2{display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;}
+.bv{font-size:9px;color:var(--t2);height:14px;display:flex;align-items:center;}
+.bar{width:100%;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:4px 4px 0 0;min-height:3px;transition:.35s;}
+.bar-labels{display:flex;gap:5px;margin-top:6px;}
+.bl{flex:1;text-align:center;font-size:9.5px;color:var(--t2);}
+.breakdown-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.br-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.br-label{font-size:12px;color:var(--t2);flex-shrink:0;width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.br-bar-wrap{flex:1;height:6px;background:var(--s4);border-radius:4px;overflow:hidden;}
+.br-bar{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.br-count{font-size:12.5px;font-weight:800;color:var(--text);flex-shrink:0;width:28px;text-align:right;}
+
+/* SVG CHART */
+.rev-bar-col{cursor:pointer;}
+.rev-bar-col:hover .rev-bar-fill{opacity:1 !important;}
+.rev-tooltip{pointer-events:none;}
+
+/* QUICK STAT ROW */
+.qs-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);}
+.qs-row:last-child{border-bottom:none;}
+.qs-label{font-size:12px;color:var(--t2);font-weight:600;}
+.qs-val{font-size:13px;font-weight:800;color:var(--text);}
+
+/* BALANCE ALERTS */
+.bal-alert-wrap{background:rgba(240,81,74,.07);border:1px solid rgba(240,81,74,.22);border-radius:var(--r);margin-bottom:20px;overflow:hidden;}
+.bal-alert-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid rgba(240,81,74,.15);cursor:pointer;user-select:none;}
+.bal-alert-head:hover{background:rgba(240,81,74,.05);}
+.bal-alert-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:#ff7b75;}
+.bal-alert-right{display:flex;align-items:center;gap:10px;}
+.bal-chevron{font-size:11px;color:var(--t2);transition:transform .25s;display:inline-block;}
+.bal-chevron.open{transform:rotate(180deg);}
+.bal-alert-body{display:flex;flex-direction:column;gap:0;overflow:hidden;transition:max-height .3s ease,opacity .25s ease;}
+.bal-alert-body.collapsed{max-height:0 !important;opacity:0;}
+.bal-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid rgba(240,81,74,.08);cursor:pointer;transition:background .15s;}
+.bal-row:last-child{border-bottom:none;}
+.bal-row:hover{background:rgba(240,81,74,.07);}
+.bal-days{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;flex-shrink:0;white-space:nowrap;}
+.bal-days.urgent{background:rgba(240,81,74,.2);color:#ff7b75;}
+.bal-days.soon{background:rgba(245,200,66,.18);color:#f9d44a;}
+.bal-days.later{background:rgba(77,168,245,.14);color:#7ec4ff;}
+.bal-name{font-size:13px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bal-svc{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+.bal-owe{font-size:13px;font-weight:800;color:#ff7b75;flex-shrink:0;white-space:nowrap;}
+.bal-pay-btn{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(62,207,133,.14);color:#5de0a4;border:none;cursor:pointer;font-family:inherit;transition:background .15s;flex-shrink:0;}
+.bal-pay-btn:hover{background:rgba(62,207,133,.26);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
+.overlay.hidden{display:none;}
+.modal{background:var(--s2);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:540px;max-height:92vh;overflow:auto;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--border);}
+.modal-title{font-size:17px;font-weight:800;letter-spacing:-0.3px;}
+.modal-body{padding:22px;}
+.modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--border);}
+.mx{width:32px;height:32px;border-radius:8px;background:var(--s4);border:1.5px solid var(--border2);color:var(--t2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.mx:hover{color:var(--text);background:var(--s5);}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:6px;}
+.fg.full{grid-column:1/-1;}
+.flabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--t2);}
+.fi{background:var(--s3);border:1.5px solid var(--border2);border-radius:var(--rs);padding:10px 13px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none;transition:.2s;width:100%;}
+.fi:focus{border-color:var(--gold);background:var(--s4);}
+textarea.fi{resize:vertical;min-height:80px;}
+select.fi option{background:var(--s3);}
+
+/* DRAWER */
+.drw-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;}
+.drw-overlay.hidden{display:none;}
+.drw{position:fixed;top:0;right:0;width:380px;height:100%;background:var(--s2);border-left:1px solid var(--border2);z-index:401;overflow-y:auto;transform:translateX(0);transition:transform .26s cubic-bezier(.4,0,.2,1);}
+.drw.hidden{transform:translateX(100%);}
+.drw-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--s2);z-index:1;}
+.drw-body{padding:20px;}
+.df{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;}
+.df-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);width:56px;flex-shrink:0;padding-top:2px;}
+.df-val{font-size:14px;flex:1;}
+.money-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.mbox{background:var(--s3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.mbox-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);margin-bottom:5px;}
+.mbox-v{font-size:18px;font-weight:900;}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;right:28px;padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:700;z-index:999;transform:translateY(60px);opacity:0;transition:.28s;box-shadow:0 8px 30px rgba(0,0,0,.4);}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.ok{background:var(--green);color:#000;}
+#toast.err{background:var(--red);color:#fff;}
+#toast.info{background:var(--blue);color:#000;}
+
+/* CLIENTS TAB */
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding:20px;}
+.ccard{background:var(--s3);border:1px solid var(--border);border-radius:var(--rs);padding:18px 20px;cursor:pointer;transition:all .18s;}
+.ccard:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.25);}
+.ccard.merge-selected{border-color:var(--blue);box-shadow:0 0 0 2px rgba(96,165,250,.3);}
+.ccard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.ccard-name{font-size:14px;font-weight:800;line-height:1.3;}
+.ccard-count{font-size:11px;background:rgba(212,168,67,.18);color:var(--gold2);padding:3px 9px;border-radius:99px;font-weight:800;}
+.ccard-stats{display:flex;gap:16px;}
+.ccard-stat{display:flex;flex-direction:column;gap:3px;}
+.ccard-stat-l{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.ccard-stat-v{font-size:14px;font-weight:800;}
+.ccard-last{font-size:11px;color:var(--t2);margin-top:10px;opacity:.7;}
+/* MERGE MODAL */
+.merge-modal-body{padding:22px;display:flex;flex-direction:column;gap:18px;}
+.merge-section-label{font-size:11px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
+.merge-client-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;}
+.merge-client-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:1.5px solid var(--border2);background:var(--s3);cursor:pointer;transition:.15s;font-size:13px;font-weight:600;}
+.merge-client-item:hover{border-color:var(--blue);background:rgba(96,165,250,.06);}
+.merge-client-item.sel-a{border-color:var(--red);background:rgba(240,82,82,.08);}
+.merge-client-item.sel-b{border-color:var(--blue);background:rgba(96,165,250,.1);}
+.merge-client-item .mci-meta{font-size:10px;color:var(--t2);margin-left:auto;}
+.merge-preview{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.7;}
+.merge-keep-row{display:flex;gap:10px;margin-top:4px;}
+.merge-keep-btn{flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--border2);background:var(--s3);cursor:pointer;font-size:12px;font-weight:700;font-family:inherit;text-align:center;transition:.15s;color:var(--t1);}
+.merge-keep-btn:hover{border-color:var(--gold);}
+.merge-keep-btn.active{border-color:var(--green);background:rgba(52,211,153,.1);color:var(--green);}
+.merge-hint{font-size:11px;color:var(--t2);text-align:center;opacity:.7;}
+
+/* LEADS PIPELINE */
+.leads-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.leads-board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.lc{background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);min-height:200px;}
+.lc-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+.lc-label{font-size:12px;font-weight:800;display:flex;align-items:center;gap:7px;letter-spacing:0.1px;}
+.lc-count{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;}
+.lc-body{padding:10px;display:flex;flex-direction:column;gap:8px;}
+.lcard{background:var(--s3);border:1px solid var(--border2);border-radius:var(--rs);padding:12px 13px;transition:all .15s;}
+.lcard:hover{border-color:var(--border2);box-shadow:0 4px 16px rgba(0,0,0,.2);}
+.lcard.cold-warm{border-color:rgba(251,146,60,.45);box-shadow:0 0 0 1px rgba(251,146,60,.2);}
+.lcard.cold-hot{border-color:rgba(240,82,82,.55);box-shadow:0 0 0 2px rgba(240,82,82,.18);}
+.lcard-name{font-size:13px;font-weight:800;margin-bottom:4px;}
+.lcard-svc{font-size:11.5px;color:var(--t2);margin-bottom:8px;line-height:1.4;}
+.lcard-foot{display:flex;align-items:center;justify-content:space-between;}
+.lcard-btns{display:flex;gap:5px;flex-wrap:wrap;}
+.lcard-btn{padding:4px 9px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.15s;}
+.lcard-btn-fwd{background:rgba(62,207,133,.15);color:#5de0a4;}
+.lcard-btn-fwd:hover{background:rgba(62,207,133,.28);}
+.lcard-btn-del{background:rgba(240,82,82,.1);color:#ff7b75;}
+.lcard-btn-del:hover{background:rgba(240,82,82,.22);}
+.lcard-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
+.lcard-src{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(96,165,250,.12);color:var(--blue);letter-spacing:.2px;}
+.lcard-cold{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;letter-spacing:.2px;}
+.lcard-cold.warm{background:rgba(251,146,60,.15);color:#fb923c;}
+.lcard-cold.hot{background:rgba(240,82,82,.15);color:#ff7b75;}
+.lcard-touch-btn{background:rgba(52,211,153,.12);color:#5de0a4;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.15s;}
+.lcard-touch-btn:hover{background:rgba(52,211,153,.25);}
+.lcard-touched{font-size:10px;color:var(--t3);margin-top:2px;}
+
+/* PAY MODAL */
+.pay-methods{display:flex;gap:10px;margin-bottom:18px;}
+.pay-method{flex:1;padding:12px 8px;border-radius:10px;border:2px solid var(--border2);background:var(--s3);cursor:pointer;text-align:center;transition:.18s;}
+.pay-method:hover{border-color:var(--gold2);}
+.pay-method.active{border-color:var(--green);background:rgba(62,207,133,.09);}
+.pay-method-icon{font-size:20px;margin-bottom:5px;}
+.pay-method-name{font-size:11.5px;font-weight:700;}
+
+/* MINI CALENDAR (dashboard) */
+.mini-cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px;}
+.mini-cal-dow-cell{text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t2);padding:4px 0;}
+.mini-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.mc-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;border-radius:6px;cursor:pointer;transition:background .12s;position:relative;min-width:0;}
+.mc-cell:hover{background:var(--s4);}
+.mc-cell.other-month .mc-day{color:var(--t3);}
+.mc-cell.has-event .mc-dot{display:block;}
+.mc-cell.today .mc-day{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10.5px;box-shadow:0 2px 8px rgba(212,168,67,.4);}
+.mc-day{font-size:11px;font-weight:600;color:var(--t2);line-height:1;}
+.mc-dot{display:none;width:4px;height:4px;border-radius:50%;background:var(--gold2);margin-top:3px;}
+.mc-cell.has-event .mc-day{color:var(--text);}
+.mc-badge{position:absolute;top:2px;right:3px;font-size:8.5px;font-weight:800;background:var(--gold);color:#000;border-radius:99px;padding:0 4px;line-height:15px;min-width:15px;text-align:center;}
+.mini-day-popup-inner{background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);width:330px;max-width:92vw;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.8);}
+.mini-day-popup-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);}
+.mini-day-popup-list{padding:12px 14px 16px;display:flex;flex-direction:column;gap:9px;max-height:60vh;overflow-y:auto;}
+.mini-day-item{background:var(--s3);border:1px solid var(--border2);border-radius:var(--rs);padding:12px 14px;cursor:pointer;transition:all .15s;}
+.mini-day-item:hover{background:var(--s4);border-color:var(--gold);}
+
+/* CALENDAR */
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);}
+.cal-dow-cell{padding:10px 0;text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t2);}
+.cal-body{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-cell{min-height:100px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;position:relative;cursor:pointer;transition:background .15s;}
+.cal-cell:hover{background:var(--s3);}
+.cal-cell:nth-child(7n){border-right:none;}
+.cal-cell.other-month .cal-day{color:var(--t3);}
+.cal-cell.other-month{background:rgba(10,10,10,.4);}
+.cal-cell.has-bookings{background:var(--s3);}
+.cal-cell.has-bookings:hover{background:var(--s4);}
+.cal-cell.today{background:rgba(212,168,67,.07);}
+.cal-cell.today .cal-day{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 2px 12px rgba(212,168,67,.4);}
+.cal-day{font-size:13px;font-weight:700;color:var(--t2);margin-bottom:5px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+.cal-cell.today:hover{background:rgba(212,168,67,.12);}
+.cal-event{font-size:11px;font-weight:700;padding:3px 7px;border-radius:4px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}
+.cal-event.sv{background:rgba(77,168,245,.18);color:#7ec4ff;}
+.cal-event.sm{background:rgba(176,142,245,.18);color:#cbb4ff;}
+.cal-event.sph{background:rgba(52,211,153,.18);color:#5de0a4;}
+.cal-event.spv{background:rgba(251,191,36,.18);color:#f9d44a;}
+.cal-event.sw{background:rgba(212,168,67,.18);color:var(--gold2);}
+.cal-event.sp{background:rgba(251,191,36,.18);color:#f9d44a;}
+.cal-event.sr{background:rgba(245,200,66,.18);color:#f9d44a;}
+.cal-event.so{background:rgba(150,150,150,.12);color:#aaaaaa;}
+.cal-more{font-size:10px;color:var(--t2);font-weight:700;margin-top:3px;}
+@media(max-width:768px){
+  .cal-cell{min-height:56px;padding:5px;}
+  .cal-event{display:none;}
+  .cal-cell.has-bookings::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);display:block;margin:3px auto 0;}
+}
+
+/* SAVE INDICATOR */
+.save-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-left:6px;opacity:0;transition:.3s;}
+.save-dot.show{opacity:1;}
+
+/* PRIVACY MODE */
+.priv-blur{filter:blur(9px);user-select:none;transition:filter .3s;}
+body.privacy-on #privacy-btn{background:var(--gold);color:#000;border-color:var(--gold);}
+
+/* PRIVACY MODE — blur content, keep numbers sharp */
+body.privacy-on .stag{filter:blur(8px);user-select:none;}
+body.privacy-on td.td-contact{filter:blur(9px);user-select:none;}
+body.privacy-on td.td-notes{filter:blur(8px);user-select:none;}
+body.privacy-on td.td-time{filter:blur(6px);user-select:none;}
+body.privacy-on .pcard-contact{filter:blur(8px);user-select:none;}
+body.privacy-on .pcard-name{filter:blur(8px);user-select:none;}
+body.privacy-on .bal-name{filter:blur(8px);user-select:none;}
+body.privacy-on .bal-svc{filter:blur(7px);user-select:none;}
+body.privacy-on .contact{filter:blur(9px);user-select:none;}
+body.privacy-on .ccard-name{filter:blur(8px);user-select:none;}
+body.privacy-on .ccard-last{filter:blur(7px);user-select:none;}
+body.privacy-on .lcard-name{filter:blur(8px);user-select:none;}
+body.privacy-on .lcard-svc{filter:blur(7px);user-select:none;}
+body.privacy-on .df-val{filter:blur(8px);user-select:none;}
+body.privacy-on .df-val .am{filter:none !important;}
+body.privacy-on .df-val .mbox-v{filter:none !important;}
+body.privacy-on td.td-svc{filter:blur(8px);user-select:none;}
+body.privacy-on .notes-cell{filter:blur(8px);user-select:none;}
+/* Bar chart value labels */
+body.privacy-on #rev-chart-labels{filter:blur(7px);user-select:none;}
+body.privacy-on #rev-chart-svg text{display:none;}
+/* Mini cal event dots stay, day numbers stay */
+body.privacy-on .cal-event{filter:blur(7px);user-select:none;}
+/* Pipeline date pills stay sharp — they're dates not names */
+/* Tab counts stay visible */
+/* Brand name in header */
+body.privacy-on .brand-name{filter:blur(8px);user-select:none;}
+
+/* MOBILE */
+@media(max-width:768px){
+  .header-top{padding:0 14px;height:54px;}
+  .header-center{display:none;}
+  .brand-tag{display:none;}
+  #main{padding:14px;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .dash-layout{grid-template-columns:1fr;}
+  .dash-side{display:none;}
+  .pipeline{grid-template-columns:1fr;}
+  .leads-board{grid-template-columns:repeat(2,1fr);}
+  .client-grid{grid-template-columns:1fr;}
+  .drw{width:100%;}
+  .tabs-bar{padding:0 8px;}
+  .tab{padding:10px 10px 9px;font-size:11px;}
+  .fg2{grid-template-columns:1fr;}
+  .tbl-toolbar{gap:8px;}
+  .tbl-toolbar>div:first-child{width:100%;}
+  .search-mobile{display:flex;}
+}
+@media(min-width:769px){.search-mobile{display:none;}}
+.search-mobile{padding:8px 14px;border-bottom:1px solid var(--border);background:var(--s1);}
+.search-mobile .search-box{width:100%;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M9 16l2 2 4-4"/></svg></div>
+      <div class="brand-text">
+        <div class="brand-name">Scheduled <span>Client</span> CRM</div>
+        <div class="brand-tag">Photography &amp; Video &mdash; Chicago</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input id="gsearch" type="text" placeholder="Search clients, services, dates..." oninput="handleSearch(this.value)"/>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="save-dot" id="save-dot" title="Sync Status"></span>
+      <button class="btn btn-ghost btn-sm" id="sync-status-btn" onclick="pullFromSheets()" title="Pull latest from Google Sheets">☁ Sync</button>
+      <button class="btn btn-ghost btn-sm" id="privacy-btn" onclick="togglePrivacy()" title="Privacy Mode">&#128065; Hide</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()" title="Export">&#8595; CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="triggerImport()" title="Import CSV">&#8593; Import</button>
+      <input type="file" id="import-file-input" accept=".csv" style="display:none" onchange="importCSV(this)">
+      <button class="btn btn-ghost btn-sm" onclick="openAddLead()">+ Lead</button>
+      <button class="btn btn-gold" onclick="openAdd()">+ Booking</button>
+    </div>
+  </div>
+  <div class="search-mobile"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" placeholder="Search..." oninput="handleSearch(this.value)"/></div></div>
+  <div class="tabs-bar">
+    <button class="tab active" onclick="showPage('dashboard',this)" data-page="dashboard"><span class="tab-label-text">&#9711; Dashboard</span></button>
+    <button class="tab" onclick="showPage('calendar',this)" data-page="calendar"><span class="tab-label-text">&#128197; Calendar</span></button>
+    <div class="tab-divider"></div>
+    <button class="tab" onclick="showPage('upcoming',this)" data-page="upcoming">
+      <span class="tab-dot" style="background:var(--blue)"></span><span class="tab-label-text">Upcoming</span><span class="tab-count" id="tc-upcoming">0</span>
+    </button>
+    <button class="tab" onclick="showPage('tbd',this)" data-page="tbd">
+      <span class="tab-dot" style="background:var(--yellow)"></span><span class="tab-label-text">Needs Date</span><span class="tab-count" id="tc-tbd">0</span>
+    </button>
+    <button class="tab" onclick="showPage('completed',this)" data-page="completed">
+      <span class="tab-dot" style="background:var(--green)"></span><span class="tab-label-text">Completed</span><span class="tab-count" id="tc-completed">0</span>
+    </button>
+    <button class="tab" onclick="showPage('all',this)" data-page="all">
+      <span class="tab-label-text">&#9776; All</span><span class="tab-count" id="tc-all">0</span>
+    </button>
+    <div class="tab-divider"></div>
+    <button class="tab" onclick="showPage('clients',this)" data-page="clients">
+      <span class="tab-label-text">&#128101; Clients</span><span class="tab-count" id="tc-clients">0</span>
+    </button>
+    <button class="tab" onclick="showPage('leads',this)" data-page="leads">
+      <span class="tab-dot" style="background:var(--purple)"></span><span class="tab-label-text">Potential Clients</span><span class="tab-count" id="tc-leads">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <!-- KPI ROW -->
+    <div class="kpi-row" id="kpi-row"></div>
+
+    <!-- BALANCE DUE ALERTS -->
+    <div id="balance-alerts-wrap"></div>
+
+    <!-- MAIN GRID -->
+    <div class="dash-layout">
+      <div class="dash-main">
+
+        <!-- REVENUE CHART -->
+        <div class="card dash-chart-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title" style="margin-bottom:3px;">Revenue Overview</div>
+              <div style="font-size:11px;color:var(--t2);">Total booked per month this year</div>
+            </div>
+            <div id="dash-revenue-total" style="text-align:right;"></div>
+          </div>
+          <div style="padding:0 16px 16px;">
+            <svg id="rev-chart-svg" width="100%" height="160" style="display:block;overflow:visible;"></svg>
+            <div id="rev-chart-labels" style="display:flex;justify-content:space-between;padding:0 8px;margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- PIPELINE + NEXT 30 DAYS -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;" id="pipeline"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><div class="card-title-dot" style="background:var(--blue)"></div>Next 30 Days</div>
+            <button class="btn btn-ghost btn-sm" onclick="document.querySelector('[data-page=upcoming]').click()">View All &#8250;</button>
+          </div>
+          <div id="dash-soon" style="overflow-x:auto"></div>
+        </div>
+      </div>
+
+      <div class="dash-side">
+        <!-- MINI CALENDAR -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">&#128197; Calendar</div>
+            <div style="display:flex;gap:4px;align-items:center;">
+              <button class="btn btn-ghost btn-sm" onclick="dashCalNav(-1)" style="padding:3px 7px;font-size:13px;line-height:1;">&#8249;</button>
+              <span id="dash-cal-title" style="font-size:11px;font-weight:700;color:var(--t2);white-space:nowrap;min-width:80px;text-align:center;"></span>
+              <button class="btn btn-ghost btn-sm" onclick="dashCalNav(1)" style="padding:3px 7px;font-size:13px;line-height:1;">&#8250;</button>
+            </div>
+          </div>
+          <div id="dash-mini-cal" style="padding:8px 12px 12px;"></div>
+        </div>
+
+        <!-- PAYMENT DONUT -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">Payment Status</div></div>
+          <div style="padding:16px 20px;">
+            <div style="display:flex;align-items:center;gap:18px;">
+              <svg id="donut-svg" width="84" height="84" viewBox="0 0 84 84" style="flex-shrink:0;"></svg>
+              <div id="pay-breakdown" style="flex:1;display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SERVICE MIX -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">Service Mix</div></div>
+          <div class="card-body" id="svc-breakdown"></div>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">Quick Stats</div></div>
+          <div id="quick-stats" style="padding:10px 20px 16px;display:flex;flex-direction:column;gap:0;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div class="page" id="page-upcoming">
+    <div class="card">
+      <div class="tbl-toolbar">
+        <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--blue)"></div>Upcoming Shoots</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="filter-tabs"><button class="ft active" onclick="setF('upcoming','all',this)">All</button><button class="ft" onclick="setF('upcoming','video',this)">Music Video</button><button class="ft" onclick="setF('upcoming','mic',this)">Mic Performance</button><button class="ft" onclick="setF('upcoming','photo',this)">Photoshoot</button><button class="ft" onclick="setF('upcoming','other',this)">Other</button></div>
+          <button class="sbtn" id="sb-upcoming" onclick="toggleSort('upcoming')">&#128197; Date &#8595;</button>
+          <button class="btn btn-gold btn-sm" onclick="openAdd()">+ Add</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <colgroup><col class="c-num"><col class="c-svc"><col class="c-detail"><col class="c-money"><col class="c-money"><col class="c-money"><col class="c-pay"><col class="c-date"><col class="c-time"><col class="c-contact"><col class="c-notes"><col class="c-acts"></colgroup><thead><tr><th style="text-align:center">#</th><th>Service</th><th>Detail</th><th class="th-r">Total</th><th class="th-r">Deposit</th><th class="th-r">Balance</th><th>Pay</th><th>Date</th><th>Time</th><th>Contact</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="tb-upcoming"></tbody>
+      </table></div>
+      <div class="pgn" id="pgn-upcoming"></div>
+    </div>
+  </div>
+
+  <!-- NEEDS DATE -->
+  <div class="page" id="page-tbd">
+    <div class="card">
+      <div class="tbl-toolbar">
+        <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--yellow)"></div>Needs Date Scheduled</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="filter-tabs"><button class="ft active" onclick="setF('tbd','all',this)">All</button><button class="ft" onclick="setF('tbd','video',this)">Music Video</button><button class="ft" onclick="setF('tbd','mic',this)">Mic Performance</button><button class="ft" onclick="setF('tbd','photo',this)">Photoshoot</button><button class="ft" onclick="setF('tbd','other',this)">Other</button></div>
+          <button class="btn btn-gold btn-sm" onclick="openAdd()">+ Add</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <colgroup><col class="c-num"><col class="c-svc"><col class="c-detail"><col class="c-money"><col class="c-money"><col class="c-money"><col class="c-pay"><col class="c-contact"><col class="c-notes"><col class="c-acts"></colgroup><thead><tr><th style="text-align:center">#</th><th>Service</th><th>Detail</th><th class="th-r">Total</th><th class="th-r">Deposit</th><th class="th-r">Balance</th><th>Pay</th><th>Contact</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="tb-tbd"></tbody>
+      </table></div>
+      <div class="pgn" id="pgn-tbd"></div>
+    </div>
+  </div>
+
+  <!-- COMPLETED -->
+  <div class="page" id="page-completed">
+    <div class="card">
+      <div class="tbl-toolbar">
+        <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div>Completed Sessions</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="filter-tabs"><button class="ft active" onclick="setF('completed','all',this)">All</button><button class="ft" onclick="setF('completed','video',this)">Music Video</button><button class="ft" onclick="setF('completed','mic',this)">Mic Performance</button><button class="ft" onclick="setF('completed','photo',this)">Photoshoot</button><button class="ft" onclick="setF('completed','other',this)">Other</button></div>
+          <button class="sbtn" id="sb-completed" onclick="toggleSort('completed')">&#128197; Date &#8595;</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <colgroup><col class="c-num"><col class="c-svc"><col class="c-detail"><col class="c-money"><col class="c-money"><col class="c-money"><col class="c-pay"><col class="c-date"><col class="c-time"><col class="c-contact"><col class="c-notes"><col class="c-acts"></colgroup><thead><tr><th style="text-align:center">#</th><th>Service</th><th>Detail</th><th class="th-r">Total</th><th class="th-r">Deposit</th><th class="th-r">Balance</th><th>Pay</th><th>Date</th><th>Time</th><th>Contact</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="tb-completed"></tbody>
+      </table></div>
+      <div class="pgn" id="pgn-completed"></div>
+    </div>
+  </div>
+
+  <!-- ALL -->
+  <div class="page" id="page-all">
+    <div class="card">
+      <div class="tbl-toolbar">
+        <div style="font-size:13px;font-weight:800;">All Bookings</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="filter-tabs"><button class="ft active" onclick="setF('all','all',this)">All</button><button class="ft" onclick="setF('all','video',this)">Music Video</button><button class="ft" onclick="setF('all','mic',this)">Mic Performance</button><button class="ft" onclick="setF('all','photo',this)">Photoshoot</button><button class="ft" onclick="setF('all','other',this)">Other</button></div>
+          <button class="sbtn" id="sb-all" onclick="toggleSort('all')">&#128197; Date &#8595;</button>
+          <button class="btn btn-gold btn-sm" onclick="openAdd()">+ Add</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <colgroup><col class="c-num"><col class="c-svc"><col class="c-detail"><col class="c-money"><col class="c-money"><col class="c-money"><col class="c-pay"><col class="c-date"><col class="c-time"><col class="c-contact"><col class="c-notes"><col class="c-acts"></colgroup><thead><tr><th style="text-align:center">#</th><th>Service</th><th>Detail</th><th class="th-r">Total</th><th class="th-r">Deposit</th><th class="th-r">Balance</th><th>Pay</th><th>Date</th><th>Time</th><th>Contact</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="tb-all"></tbody>
+      </table></div>
+      <div class="pgn" id="pgn-all"></div>
+    </div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div class="page" id="page-clients">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="tbl-toolbar">
+        <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;">&#128101; Client Profiles</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input class="fi" style="width:200px;padding:6px 10px;font-size:12px;" id="client-search" placeholder="Search clients..." oninput="renderClients()"/>
+          <button class="btn btn-ghost btn-sm" onclick="openMergeModal()" style="font-size:11px;">&#9776; Merge Duplicates</button>
+        </div>
+      </div>
+      <div id="client-grid" class="client-grid"></div>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div class="page" id="page-leads">
+    <div class="leads-header">
+      <div style="font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--purple);display:inline-block"></span>Potential Clients</div>
+      <button class="btn btn-gold btn-sm" onclick="openAddLead()">+ New Lead</button>
+    </div>
+    <div class="leads-board" id="leads-board"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="page" id="page-calendar">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-ghost btn-sm" onclick="calNav(-1)">&#8249;</button>
+        <div style="font-size:16px;font-weight:800;letter-spacing:-0.3px;" id="cal-title"></div>
+        <button class="btn btn-ghost btn-sm" onclick="calNav(1)">&#8250;</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="calGoToday()">Today</button>
+        <div style="display:flex;gap:4px;" id="cal-legend"></div>
+      </div>
+    </div>
+    <div class="card" style="overflow:hidden;">
+      <div id="cal-grid"></div>
+    </div>
+    <!-- day detail panel -->
+    <div id="cal-detail" style="display:none;margin-top:14px;">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="cal-detail-title">Bookings</div>
+          <button class="btn btn-ghost btn-sm" onclick="$('cal-detail').style.display='none'">&#10005;</button>
+        </div>
+        <div id="cal-detail-body" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ADD/EDIT BOOKING MODAL -->
+<div class="overlay hidden" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">New Booking</div>
+      <button class="mx" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg2">
+        <div class="fg full"><label class="flabel">Service</label>
+          <select class="fi" id="f-service" onchange="toggleServiceOther('f-service','f-service-other')">
+            <option value="">— Select Service —</option>
+            <optgroup label="🎬 Music Video">
+              <option value="Music Video (Run &amp; Gun)">Run &amp; Gun</option>
+              <option value="Music Video (Full Production)">Full Production</option>
+              <option value="Music Video (Reels)">Reels</option>
+              <option value="Music Video (Cinematic)">Cinematic</option>
+            </optgroup>
+            <optgroup label="📸 Photoshoot">
+              <option value="Photoshoot (Studio)">Studio</option>
+              <option value="Photoshoot (Event)">Event</option>
+              <option value="Photoshoot (Lifestyle)">Lifestyle</option>
+            </optgroup>
+            <optgroup label="🔥🎙️ Mic Performance">
+              <option value="Mic Performance (Basic Performance Package)">Basic Performance Package</option>
+              <option value="Mic Performance (Pro Performance Package)">Pro Performance Package</option>
+              <option value="Mic Performance (Out Of State Package)">Out Of State Package</option>
+            </optgroup>
+            <optgroup label="👔 Event">
+              <option value="Photo &amp; Video (Prom)">Prom</option>
+              <option value="Photo &amp; Video (Wedding)">Wedding</option>
+            </optgroup>
+          </select>
+          <input class="fi" id="f-service-other" placeholder="Describe service..." style="margin-top:6px;display:none;"/>
+        </div>
+        <div class="fg"><label class="flabel">Total ($)</label><input class="fi" id="f-total" type="number" placeholder="600"/></div>
+        <div class="fg"><label class="flabel">Deposit ($)</label><input class="fi" id="f-deposit" type="number" placeholder="100"/></div>
+        <div class="fg"><label class="flabel">Date of Shoot</label><input class="fi" id="f-date" type="date"/></div>
+        <div class="fg"><label class="flabel">Time</label><input class="fi" id="f-time" placeholder="e.g. 2pm"/></div>
+        <div class="fg full"><label class="flabel">Status</label>
+          <select class="fi" id="f-status"><option value="upcoming">Upcoming</option><option value="tbd">Needs Date (TBD)</option><option value="completed">Completed</option></select>
+        </div>
+        <div class="fg full"><label class="flabel">Contact</label><input class="fi" id="f-contact" placeholder="IG handle | phone | email"/></div>
+        <div class="fg full"><label class="flabel">Notes</label><textarea class="fi" id="f-notes" placeholder="Additional notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveModal()">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- MINI DAY POPUP -->
+<div id="mini-day-popup" onclick="if(event.target===this)closeMiniDayPopup()" style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;background:rgba(0,0,0,.55);"></div>
+
+<!-- LOG PAYMENT MODAL -->
+<div class="overlay hidden" id="pay-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <div class="modal-title">Log Payment</div>
+      <button class="mx" onclick="closePayModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div id="pay-booking-info" style="background:var(--s3);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--t2);"></div>
+      <div style="margin-bottom:14px;">
+        <div class="flabel" style="margin-bottom:8px;">Payment Method</div>
+        <div class="pay-methods">
+          <div class="pay-method active" id="pm-cashapp" onclick="selPM('cashapp')"><div class="pay-method-icon">&#36;</div><div class="pay-method-name">Cash App</div></div>
+          <div class="pay-method" id="pm-zelle" onclick="selPM('zelle')"><div class="pay-method-icon">&#9885;</div><div class="pay-method-name">Zelle</div></div>
+          <div class="pay-method" id="pm-cash" onclick="selPM('cash')"><div class="pay-method-icon">&#128181;</div><div class="pay-method-name">Cash</div></div>
+        </div>
+      </div>
+      <div class="fg2">
+        <div class="fg full"><label class="flabel">Amount Received ($)</label><input class="fi" id="pay-amount" type="number" placeholder="0" oninput="updatePayPreview()"/></div>
+        <div class="fg full"><label class="flabel">Note (optional)</label><input class="fi" id="pay-note" placeholder="e.g. Balance paid in full"/></div>
+      </div>
+      <div id="pay-preview" style="margin-top:12px;padding:10px 14px;background:var(--s3);border-radius:8px;font-size:12px;display:none;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closePayModal()">Cancel</button>
+      <button class="btn btn-green" onclick="savePayment()">&#10003; Log Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LEAD MODAL -->
+<div class="overlay hidden" id="lead-modal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <div class="modal-title" id="lead-modal-title">New Lead</div>
+      <button class="mx" onclick="closeLeadModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg2">
+        <div class="fg full"><label class="flabel">Name / Handle</label><input class="fi" id="lf-name" placeholder="e.g. @artist_name"/></div>
+        <div class="fg full"><label class="flabel">Service Interest</label>
+          <select class="fi" id="lf-service" onchange="toggleServiceOther('lf-service','lf-service-other')">
+            <option value="">— Select Service —</option>
+            <optgroup label="🎬 Music Video">
+              <option value="Music Video (Run &amp; Gun)">Run &amp; Gun</option>
+              <option value="Music Video (Full Production)">Full Production</option>
+              <option value="Music Video (Reels)">Reels</option>
+              <option value="Music Video (Cinematic)">Cinematic</option>
+            </optgroup>
+            <optgroup label="📸 Photoshoot">
+              <option value="Photoshoot (Studio)">Studio</option>
+              <option value="Photoshoot (Event)">Event</option>
+              <option value="Photoshoot (Lifestyle)">Lifestyle</option>
+            </optgroup>
+            <optgroup label="🔥🎙️ Mic Performance">
+              <option value="Mic Performance (Basic Performance Package)">Basic Performance Package</option>
+              <option value="Mic Performance (Pro Performance Package)">Pro Performance Package</option>
+              <option value="Mic Performance (Out Of State Package)">Out Of State Package</option>
+            </optgroup>
+            <optgroup label="👔 Event">
+              <option value="Photo &amp; Video (Prom)">Prom</option>
+              <option value="Photo &amp; Video (Wedding)">Wedding</option>
+            </optgroup>
+          </select>
+          <input class="fi" id="lf-service-other" placeholder="Describe service..." style="margin-top:6px;display:none;"/>
+        </div>
+        <div class="fg"><label class="flabel">Budget ($)</label><input class="fi" id="lf-budget" type="number" placeholder="600"/></div>
+        <div class="fg"><label class="flabel">Source</label>
+          <select class="fi" id="lf-source">
+            <option value="">— How they found you —</option>
+            <option value="IG DM">IG DM</option>
+            <option value="Referral">Referral</option>
+            <option value="Website">Website</option>
+            <option value="Walk-in">Walk-in</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Word of Mouth">Word of Mouth</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="fg"><label class="flabel">Stage</label>
+          <select class="fi" id="lf-stage">
+            <option value="inquired">Inquired</option>
+            <option value="quoted">Quoted</option>
+            <option value="booked">Booked</option>
+            <option value="shot">Shot</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+        <div class="fg full"><label class="flabel">Contact</label><input class="fi" id="lf-contact" placeholder="IG | phone | email"/></div>
+        <div class="fg full"><label class="flabel">Notes</label><textarea class="fi" id="lf-notes" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeLeadModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT DETAIL MODAL -->
+<div class="overlay hidden" id="client-modal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-head">
+      <div class="modal-title" id="cm-title">Client</div>
+      <button class="mx" onclick="closeClientModal()">&#10005;</button>
+    </div>
+    <div id="cm-body" style="padding:16px;max-height:70vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- MERGE CLIENTS MODAL -->
+<div class="overlay hidden" id="merge-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <div class="modal-title">&#9776; Merge Duplicate Clients</div>
+      <button class="mx" onclick="closeMergeModal()">&#10005;</button>
+    </div>
+    <div class="merge-modal-body">
+      <div>
+        <div class="merge-section-label">Step 1 — Pick two clients to merge</div>
+        <div class="merge-client-list" id="merge-client-list"></div>
+      </div>
+      <div id="merge-step2" style="display:none;">
+        <div class="merge-section-label">Step 2 — Which name do you want to keep?</div>
+        <div class="merge-keep-row" id="merge-keep-row"></div>
+        <div class="merge-preview" id="merge-preview" style="margin-top:12px;"></div>
+      </div>
+      <div class="merge-hint" id="merge-hint">Select two clients above to continue</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMergeModal()">Cancel</button>
+      <button class="btn btn-gold" id="merge-confirm-btn" style="display:none;" onclick="confirmMerge()">&#10003; Merge Clients</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL DRAWER -->
+<div class="drw-overlay hidden" id="drw-overlay" onclick="closeDrawer()"></div>
+<div class="drw hidden" id="drw">
+  <div class="drw-head">
+    <div style="font-size:15px;font-weight:800;">Booking Detail</div>
+    <button class="mx" onclick="closeDrawer()">&#10005;</button>
+  </div>
+  <div class="drw-body" id="drw-body"></div>
+</div>
+
+<div id="toast"></div>
+<script>
+const RAW_BOOKINGS=[{"service": "Music Video 🎥Package Deal 3 Music Videos", "total": "1400.0", "deposit": "400.0", "balance": "1000.0", "contact": "https://www.instagram.com/kid_neutron", "date": "2026-04-29", "time": "2pm", "notes": ""}, {"service": "MIc Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/k.y.742| 8723006723 | Kidyung742@gmail.com | K.Y. | 7087932399", "date": "2026-04-26", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/_luldiamond | +1 (773) 999-3942", "date": "2026-04-26", "time": "5pm", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "100.0", "balance": "500.0", "contact": "https://www.instagram.com/itaaati |", "date": "2026-04-26", "time": "6:00pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/sandraivie_/", "date": "2026-04-27", "time": "6pm", "notes": ""}, {"service": "Music Video 🎥Run And Gun", "total": "450.0", "deposit": "100.0", "balance": "350.0", "contact": "https://www.instagram.com/daonlyd.i |", "date": "2026-04-29", "time": "3pm", "notes": ""}, {"service": "Music Video 🎥 | Run And Gun", "total": "450.0", "deposit": "100.0", "balance": "350.0", "contact": "Gabriel Dodd| gabrieldodd56@gmail.com\n13312415899", "date": "2026-05-01", "time": "12pm", "notes": "Booked On Website"}, {"service": "Music Video 🎥Pro Cine Package", "total": "1200.0", "deposit": "100.0", "balance": "1100.0", "contact": "Prince Lord | 17737427132 | @Quietmoneyprincelord", "date": "2026-05-02", "time": "12:30pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/9.0.1mlk | +1 (773) 430-3180", "date": "2026-05-02", "time": "3pm", "notes": ""}, {"service": "🎙️🔥Mic Performance Pro", "total": "500.0", "deposit": "100.0", "balance": "400.0", "contact": "+1 (708) 733-2970 | https://www.instagram.com/oscko_thereal", "date": "2026-05-08", "time": "5pm", "notes": ""}, {"service": "🎥 Videoshoot | $350 DEAL", "total": "650.0", "deposit": "100.0", "balance": "550.0", "contact": "https://www.instagram.com/1andonly_milanii |", "date": "2026-05-08", "time": "TBD", "notes": ""}, {"service": "Prom [Picture + Video]", "total": "600.0", "deposit": "100.0", "balance": "500.0", "contact": "cape24_ | ‭+1 (224) 247-8724‬", "date": "2026-05-15", "time": "5pm", "notes": "Prom Send Off | Pictures & Video"}, {"service": "Music Video 🎥Run And Gun", "total": "450.0", "deposit": "100.0", "balance": "350.0", "contact": "cape24_ | ‭+1 (224) 247-8724‬", "date": "2026-05-15", "time": "7pm", "notes": "Shooting Music Video Right After Prom"}, {"service": "🎙️🔥Mic Performance", "total": "650.0", "deposit": "100.0", "balance": "550.0", "contact": "https://www.instagram.com/sheluvbigzaa| Juniorrr1505@gmail.com & 8472691621", "date": "2026-05-15", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "100.0", "balance": "500.0", "contact": "https://www.instagram.com/therealeli_021/", "date": "2026-05-16", "time": "TBD", "notes": ""}, {"service": "Recap Video | Vertical For Prom", "total": "450.0", "deposit": "0.0", "balance": "450.0", "contact": "Shooter Society Collab", "date": "2026-05-23", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥", "total": "650.0", "deposit": "100.0", "balance": "550.0", "contact": "YellowMellooffical", "date": "2026-05-25", "time": "TBD", "notes": ""}, {"service": "Wedding Package | Pictures & Video", "total": "2500.0", "deposit": "300.0", "balance": "2200.0", "contact": "https://www.instagram.com/fmbmeechy_1300 | +1 (773) 403-0013 | Demetriusherron97@gmail.com", "date": "2026-06-18", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance W/ Promo Add On", "total": "450.0", "deposit": "275.0", "balance": "175.0", "contact": "3.23_jata | +1 (312) 919-2849 | Gmc.sunjata@gmail.com", "date": "2026-06-19", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "150.0", "balance": "200.0", "contact": "https://www.instagram.com/uptop.alias | 13012885536", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/vondamenace8 |  +1 (312) 505-8933", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video | Deal 1 For $650 With Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.facebook.com/BRESHA.LUVIN.HYMM | ‭+1 (872) 354-6580‬  | Fears Abresha", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎥MUSIC  Videoshoot", "total": "1000.0", "deposit": "150.0", "balance": "850.0", "contact": "https://www.instagram.com/_iambnkroll | (815) 600-9217‬", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/yfb_justo/| 779-775-1451", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "70.0", "balance": "280.0", "contact": "https://www.instagram.com/therealest_cleo | +1 (219) 292-8229", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "100.0", "balance": "500.0", "contact": "https://www.instagram.com/_rymula | +1 (773) 939-0702| Rymula24@gmail.com", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/lkabovemillions | +1 (773) 595-1348", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/4mb.slimeball|+1 (269) 999-4244| aliyahshianne1113@gmail.com", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "450.0", "deposit": "100.0", "balance": "350.0", "contact": "https://www.instagram.com/noigbipper | +1 (872) 363-9227| Naso Lz | Nasiooo2x@gmail.com", "date": "TBD", "time": "TBD", "notes": "Custom Location"}, {"service": "Reels", "total": "150.0", "deposit": "50.0", "balance": "100.0", "contact": "LOD FAR | +1 (630) 364-8795", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video Run And Gun", "total": "450.0", "deposit": "125.0", "balance": "325.0", "contact": "https://www.instagram.com/versatile_darrow | +1 (773) 319-6226 | DarrowdriveMangement@gmail.com|LIL DARROW", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/jay.lense |", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Car Performance 🚘", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/myowrecords| +1 (773) 901-5266  | https://www.instagram.com/lilwiickedfto", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance Or Music Video", "total": "250.0", "deposit": "50.0", "balance": "200.0", "contact": "https://www.instagram.com/mozzilla3_ | 3125976267", "date": "TBD", "time": "TBD", "notes": "Accidently Over Paid | Using Other Amount For Next Shoot"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "+1 (708) 603-9835 | snooksantanaa", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎥 Videoshoot | $450 DEAL", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/117vada | 3473302526", "date": "TBD", "time": "TBD", "notes": "For His Artist JROCK"}, {"service": "🎙️🔥Mic Performance", "total": "450.0", "deposit": "100.0", "balance": "350.0", "contact": "https://www.instagram.com/gtweezo | +1 (773) 557-0328", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/trusttwill/| +1 (224) 421-0049", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/etmisback | (312)632-4627", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🚘 Car Mic Performance + Music Video Deal", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/lilleekrno | ‭+1 (773) 865-1680‬|", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "750.0", "deposit": "150.0", "balance": "600.0", "contact": "itsbicmic | (815) 621-8907‬", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/naomi.givenchy |", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🚘 Car Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/murda0ne8ight_/ | (872) 808-4819‬", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video | Deal 1 For $650 With Car Performance", "total": "200.0", "deposit": "50.0", "balance": "150.0", "contact": "https://www.instagram.com/bigdump2100/", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥", "total": "650.0", "deposit": "50.0", "balance": "600.0", "contact": "https://www.instagram.com/gremgreminnocent 33| 5154157622| Kingej1207@gmail.com", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "600.0", "deposit": "200.0", "balance": "400.0", "contact": "https://www.instagram.com/thirtyy2ys. | Thirtyythirtyy075@gmail.com  | 8723097894", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/official_bigbandz/ | (312) 522-9515‬", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "📸 PhotoShoot", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/featuringmajor | ‭+1 (773) 339-2315‬", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/forevaflippa | fmfent154@gmail.com", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/cashvillanbiggs/ | (773) 852-0086‬", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "450.0", "deposit": "100.0", "balance": "350.0", "contact": "https://www.instagram.com/bossbmo_ | +1 (219) 508-9146", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "100.0", "balance": "500.0", "contact": "https://www.instagram.com/liltonyg42", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥 + REEL + MIC PERFORMANCE", "total": "900.0", "deposit": "150.0", "balance": "750.0", "contact": "https://www.instagram.com/cadecallowaymusic/", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "2 Music Video 🎥+ Mic Performance", "total": "1200.0", "deposit": "1200.0", "balance": "0.0", "contact": "https://www.instagram.com/melomorrow | +1 (224) 486-5161", "date": "TBD", "time": "TBD", "notes": "Mic Performance Done | 2 Music Videos Left"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/king_beezy_supreme/", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/thelastlue/", "date": "TBD", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/kissingcleopatra | +1 (219) 487-1622", "date": "2026-01-07", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/babygoattoine| +1 (312) 989-2274", "date": "2026-01-11", "time": "3pm", "notes": ""}, {"service": "Music Video 🎥 Deal", "total": "530.0", "deposit": "530.0", "balance": "0.0", "contact": "https://www.instagram.com/kestonefrm219 | +1 (219) 398-8706", "date": "2026-01-12", "time": "6pm", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "600.0", "balance": "0.0", "contact": "https://www.instagram.com/ko.chanellaa_", "date": "2026-01-17", "time": "8pm", "notes": ""}, {"service": "In Studio VLOG", "total": "175.0", "deposit": "175.0", "balance": "0.0", "contact": "https://www.instagram.com/kd_dollasign118 | 6309751029", "date": "2026-01-17", "time": "10:30pm", "notes": "Studio Session Vlog"}, {"service": "Music Video Deal | 2 For $850", "total": "850.0", "deposit": "850.0", "balance": "0.0", "contact": "https://www.instagram.com/craydollas9802 | 1 (773) 505-5472‬", "date": "2026-01-18", "time": "7pm", "notes": "On To 2nd Shoot | $300 Remaining Left"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/rns_wone | +1 (708) 953-4580| antwonefranklin124@gmail.com", "date": "2026-01-24", "time": "3pm", "notes": ""}, {"service": "Reels", "total": "150.0", "deposit": "150.0", "balance": "0.0", "contact": "Queesh Da Dream | queeshamoni@gmail.com | +1 (779) 384-9558", "date": "2026-01-26", "time": "1pm", "notes": ""}, {"service": "One Take Performance", "total": "150.0", "deposit": "150.0", "balance": "0.0", "contact": "itzzking.nio | +1 (708) 551-7019 | itzzkingnio@gmail.com | King Nio", "date": "2026-01-27", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/baby_sixs | +1 (708) 265-0804| BabySixs777@gmail.com", "date": "2026-01-27", "time": "4pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/aye__juju | +1 (470) 890-9431| lewisdv4@gmail.com", "date": "2026-01-27", "time": "3:30pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "Lil Quan | https://www.instagram.com/spankem.quan1800 | +1 (312) 623-5579| Nolimitquan27@gmail.com", "date": "2026-01-28", "time": "4pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/bigg.kobe | ‭+1 (319) 677-5898", "date": "2026-01-28", "time": "8pm", "notes": ""}, {"service": "Music Video", "total": "600.0", "deposit": "600.0", "balance": "0.0", "contact": "Dj Stewart| \t3124399302 | 0401.LilDj| bmodj14@gmail.com", "date": "2026-01-31", "time": "6pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/omfggoe_smoke | +1 (815) 238-3420| Kinggsmoke96@gmail.com | Omf smoke", "date": "2026-02-01", "time": "3pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/1raymoney_| +1 (773) 991-4605 | AFM Ant | rgordon03444@gmail.com", "date": "2026-02-01", "time": "3pm", "notes": ""}, {"service": "One Take Performance", "total": "150.0", "deposit": "150.0", "balance": "0.0", "contact": "https://www.instagram.com/cadecallowaymusic | +1 (312) 404-9910 | cadecallowaymusic@gmail.com", "date": "2026-02-04", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/keepnupwitherik | +1 (773) 619-2584", "date": "2026-02-05", "time": "3pm", "notes": ""}, {"service": "Music Video 🎥 Deal", "total": "650.0", "deposit": "650.0", "balance": "0.0", "contact": "https://www.instagram.com/realkhalidreed | (815) 414-2801‬| Kkthejuiceman@gmail.com", "date": "2026-02-06", "time": "10am", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "450.0", "deposit": "450.0", "balance": "0.0", "contact": "https://www.instagram.com/officialwickedboyz  | everythingreen1111@gmail.com", "date": "2026-02-07", "time": "TBD", "notes": ""}, {"service": "One Take Performance", "total": "150.0", "deposit": "150.0", "balance": "0.0", "contact": "https://www.instagram.com/k3frmdaroe | +1 (217) 620-7180", "date": "2026-02-08", "time": "3pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/repowrld | +1 (943) 262-7481|vontaylindsey223@gmail.com", "date": "2026-02-09", "time": "2pm", "notes": "GET FREE BTS REELS & PICTURES OF SESSION"}, {"service": "Photoshoot 📸", "total": "250.0", "deposit": "250.0", "balance": "0.0", "contact": "itzzking.nio | +1 (708) 551-7019 | itzzkingnio@gmail.com | King Nio", "date": "2026-02-10", "time": "7pm", "notes": ""}, {"service": "🎥 Videoshoot", "total": "600.0", "deposit": "600.0", "balance": "0.0", "contact": "https://www.instagram.com/itsthequeenfaith | (312) 623-7891‬ | Itsthequeenfaithh@gmail.com", "date": "2026-02-13", "time": "2:30pm", "notes": "Wants Promo Add Ons"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "g1_tvmg", "date": "2026-02-15", "time": "TBD", "notes": "Location With Train Tracks"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/liltonyg42| LTG_42| 779-276-5991 | Anthonymurdock42@yahoo.com", "date": "2026-02-21", "time": "8pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/_cappo2x_", "date": "2026-02-22", "time": "12pm", "notes": ""}, {"service": "Reels", "total": "450.0", "deposit": "450.0", "balance": "0.0", "contact": "STEVEN MCGEE  | \t7084869235 | 5th IL", "date": "2026-02-20", "time": "12pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/kensauce_imup | +1 (317) 523-7401", "date": "2026-02-27", "time": "3pm", "notes": ""}, {"service": "Reels", "total": "150.0", "deposit": "150.0", "balance": "0.0", "contact": "https://www.instagram.com/lamarr2x", "date": "2026-02-27", "time": "6pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/backenddaroo | +1 (312) 257-9219", "date": "2026-03-04", "time": "3pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/baby_fcebriii | +1 (773) 848-9386", "date": "2026-03-07", "time": "2:30pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "250.0", "deposit": "250.0", "balance": "0.0", "contact": "https://www.instagram.com/newthumperr|", "date": "2026-03-07", "time": "4pm", "notes": ""}, {"service": "Lifestyle Photoshoot 📸", "total": "250.0", "deposit": "250.0", "balance": "0.0", "contact": "https://www.instagram.com/mrzredd__ | 720) 781-0444‬", "date": "2026-03-14", "time": "1pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/ctccrazyduwop_ |", "date": "2026-03-14", "time": "3pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "275.0", "deposit": "275.0", "balance": "0.0", "contact": "https://www.instagram.com/shonniea_| 7739558193", "date": "2026-03-14", "time": "4pm", "notes": "Adding On 90's Graphic Background For $25 (Adding In Total)"}, {"service": "🎙️🔥Mic Performance", "total": "0.0", "deposit": "0.0", "balance": "0.0", "contact": "https://www.instagram.com/therealest_cleo | +1 (219) 292-8229", "date": "2026-03-14", "time": "7:30pm", "notes": "Reshoot"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/aab_jillalaflare | +1 (331) 701-5716", "date": "2026-03-17", "time": "6pm", "notes": ""}, {"service": "Music Video 🎥", "total": "400.0", "deposit": "400.0", "balance": "0.0", "contact": "https://www.instagram.com/lashayofficial19 |‭+1 (331) 223-2476‬", "date": "2026-03-20", "time": "2pm", "notes": "Paid For 72 Hour Turn around"}, {"service": "Music Video 🎥", "total": "450.0", "deposit": "450.0", "balance": "0.0", "contact": "+1 (224) 247-8724| https://www.facebook.com/jay.anthony.31392", "date": "2026-03-20", "time": "7pm", "notes": "Run And Gun"}, {"service": "Wedding Photos & Recap Video", "total": "500.0", "deposit": "500.0", "balance": "0.0", "contact": "https://www.facebook.com/jay.anthony.31392 | 3179952226 | Jordankiamiyaparham@gmail.com", "date": "2026-03-21", "time": "9am", "notes": "Small Wedding Ceremony At Courthouse Downtown Also Needs me To Create Powerpoint (So Family Can See It At Upcoming Event) NOONE In The Family Knows"}, {"service": "Music Video 🎥 DEAL", "total": "650.0", "deposit": "650.0", "balance": "0.0", "contact": "https://www.instagram.com/kissingcleopatra |+1 (219) 487-1622", "date": "2026-03-21", "time": "5:30pm", "notes": ""}, {"service": "Music Video", "total": "600.0", "deposit": "600.0", "balance": "0.0", "contact": "https://www.instagram.com/liltonyg42", "date": "2026-03-21", "time": "9pm", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "600.0", "balance": "0.0", "contact": "TheKoolKrush| 7734917247", "date": "2026-03-21", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "250.0", "deposit": "250.0", "balance": "0.0", "contact": "https://www.instagram.com/ctccrazyduwop_ |", "date": "2026-03-28", "time": "4pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/tybussinmoves113/", "date": "2026-03-28", "time": "5:30pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/ghee_trell/", "date": "2026-03-27", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "okane2100", "date": "2026-03-27", "time": "TBD", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "zootiee_2x", "date": "2026-03-27", "time": "TBD", "notes": ""}, {"service": "Music Video 🎥", "total": "450.0", "deposit": "450.0", "balance": "0.0", "contact": "https://www.instagram.com/aintdat_bud", "date": "2026-03-30", "time": "4pm", "notes": "Owes $20"}, {"service": "Music Video 🎥", "total": "750.0", "deposit": "750.0", "balance": "0.0", "contact": "https://www.instagram.com/letluda | +1 (312) 505-2484", "date": "2026-03-31", "time": "6pm", "notes": "Addon : Drone Footage & Wants To Add $50 Photos (Didnt Add To Total) : Music Video Is In Indianapolis"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.facebook.com/suparich777| 773-930-0403", "date": "2026-04-04", "time": "10am", "notes": "Paid In Full"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/jbdinero_99 | +1 (779) 777-8683", "date": "2026-04-05", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "450.0", "deposit": "450.0", "balance": "0.0", "contact": "https://www.instagram.com/quetakeprofit", "date": "2026-04-07", "time": "8pm", "notes": ""}, {"service": "Music Video 🎥", "total": "600.0", "deposit": "600.0", "balance": "0.0", "contact": "https://www.instagram.com/__thatboyatg | 7085150632", "date": "2026-04-08", "time": "12:30pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/jillanoise | 779-867-2714", "date": "2026-04-08", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "450.0", "deposit": "450.0", "balance": "0.0", "contact": "https://www.instagram.com/sama.1k_ | 6308089700| Realoddguy@gmail.com | Gloosama", "date": "2026-04-09", "time": "4pm", "notes": ""}, {"service": "🎙️🔥Mic Performance | Pro Package", "total": "500.0", "deposit": "500.0", "balance": "0.0", "contact": "https://www.instagram.com/rbalilbren | 16302694731", "date": "2026-04-10", "time": "6pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "Brandon Kyle | 13032296086 | brandonkylebookings@gmail.com | https://www.instagram.com/btothedotkyle", "date": "2026-04-14", "time": "2pm", "notes": ""}, {"service": "Motion Video | BTS", "total": "150.0", "deposit": "150.0", "balance": "0.0", "contact": "https://www.instagram.com/qtdspam/", "date": "2026-04-15", "time": "12:30pm", "notes": "1325 S Wabash | Wants Motion Video"}, {"service": "2 Music Video 🎥+ Mic Performance", "total": "1200.0", "deposit": "1200.0", "balance": "0.0", "contact": "https://www.instagram.com/melomorrow | +1 (224) 486-5161", "date": "2026-04-17", "time": "10:30am", "notes": "Doing Mic Performance 1st | On The 4rd"}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/chazakyah_malak | +1 (312) 934-8875", "date": "2026-04-19", "time": "12pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "350.0", "balance": "0.0", "contact": "https://www.instagram.com/toni.nicole652 | +1 (574) 300-2145", "date": "2026-04-19", "time": "2pm", "notes": ""}, {"service": "Music Video 🎥+ Cover Art", "total": "650.0", "deposit": "650.0", "balance": "0.0", "contact": "https://www.instagram.com/letluda | +1 (312) 505-2484", "date": "2026-04-19", "time": "8pm", "notes": ""}, {"service": "Ultimate Artist Exposure Bundle", "total": "999.0", "deposit": "999.0", "balance": "0.0", "contact": "+1 (815) 671-7042 | blackoutgangab", "date": "2026-04-22", "time": "6pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/yunflash | Stepkee@lefulminare.com | 7149802407", "date": "2026-02-01", "time": "2:30pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "https://www.instagram.com/blitzthabityyyy | +1 (630) 927-1864 | babybleed.071@outlook.com | 7babyski1", "date": "2026-02-18", "time": "3pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "350.0", "deposit": "100.0", "balance": "250.0", "contact": "_.rozu| 2197775923 | Yvngrozubooking@gmail.com | Yvng Rozu | https://www.instagram.com/yvngrozu/", "date": "2026-03-14", "time": "4pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "0.0", "deposit": "0.0", "balance": "0.0", "contact": "https://www.instagram.com/kman.phd/", "date": "2026-03-25", "time": "2pm", "notes": ""}, {"service": "🎙️🔥Mic Performance", "total": "325.0", "deposit": "100.0", "balance": "225.0", "contact": "https://www.instagram.com/kraeture_ | 8033167546 | nelsonkyshawne@gmail.com", "date": "2026-03-28", "time": "TBD", "notes": "NEED TO REFUND"}];
+
+
+// ── CONSTANTS ──────────────────────────────────────────────────────────────
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const THIRTY=new Date(TODAY);THIRTY.setDate(THIRTY.getDate()+30);
+const LS_KEY='scheduled_crm_v2';
+const LS_LEADS='scheduled_crm_leads_v1';
+const LS_PAYMENTS='scheduled_crm_payments_v1';
+
+// ── SUPABASE SYNC ───────────────────────────────────────────────────────────
+const SB_URL='https://ghrkdpowtmqwpeozguxb.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdocmtkcG93dG1xd3Blb3pndXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxNjM5MTEsImV4cCI6MjA5MjczOTkxMX0.gJssZUMzYzeMLTkJRNWbdNCIbIvyfC1i_PTfX29gtFg';
+const SB_HEADERS={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'};
+let _syncTimer=null;
+
+function showSyncStatus(state){
+  const dot=document.getElementById('save-dot');
+  const btn=document.getElementById('sync-status-btn');
+  if(dot){
+    dot.classList.remove('show');
+    if(state==='saving'||state==='loading'){dot.style.background='var(--yellow)';dot.classList.add('show');}
+    else if(state==='saved'){dot.style.background='var(--green)';dot.classList.add('show');setTimeout(()=>dot.classList.remove('show'),3000);}
+    else if(state==='error'){dot.style.background='var(--red)';dot.classList.add('show');}
+  }
+  if(btn){
+    if(state==='saving')btn.textContent='☁ Saving...';
+    else if(state==='saved')btn.textContent='☁ Synced';
+    else if(state==='loading')btn.textContent='☁ Loading...';
+    else if(state==='error')btn.textContent='☁ Error';
+    else btn.textContent='☁ Sync';
+  }
+}
+
+// Push a single booking to Supabase (upsert by _id)
+async function sbUpsert(record){
+  try{
+    const resp=await fetch(SB_URL+'/rest/v1/bookings',{
+      method:'POST',
+      headers:{...SB_HEADERS,'Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify(record)
+    });
+    if(!resp.ok)throw new Error('upsert failed '+resp.status);
+  }catch(e){
+    console.warn('Supabase upsert error:',e);
+  }
+}
+
+// Delete a booking from Supabase by _id
+async function sbDelete(id){
+  try{
+    await fetch(SB_URL+'/rest/v1/bookings?_id=eq.'+encodeURIComponent(id),{
+      method:'DELETE',
+      headers:SB_HEADERS
+    });
+  }catch(e){
+    console.warn('Supabase delete error:',e);
+  }
+}
+
+// Pull all bookings from Supabase
+async function pullFromSheets(){
+  showSyncStatus('loading');
+  try{
+    const resp=await fetch(SB_URL+'/rest/v1/bookings?select=*&order=date.asc',{
+      headers:SB_HEADERS
+    });
+    if(!resp.ok)throw new Error('pull failed '+resp.status);
+    const rows=await resp.json();
+    if(Array.isArray(rows)&&rows.length>0){
+      const fresh=rows.map(r=>{
+        const dt=parseLocalDate(r.date);
+        let st=r._st||'tbd';
+        if(dt)st=dt<TODAY?'completed':'upcoming';
+        // remove supabase-only field
+        const {updated_at,...rest}=r;
+        return{...rest,_st:st};
+      });
+      data=fresh;
+      try{localStorage.setItem(LS_KEY,JSON.stringify(data));}catch(e){}
+      showSyncStatus('saved');
+      updateCounts();
+      if(curP==='dashboard')renderDash();else if(curP==='clients')renderClients();else if(curP==='calendar')renderCalendar();else renderTable(curP);
+      toast('Synced ✓ — '+rows.length+' bookings','ok');
+    } else if(rows.length===0&&data.length>0){
+      // DB is empty — seed it with local data
+      showSyncStatus('saving');
+      toast('Seeding database with your local bookings...','info');
+      await sbPushAll();
+    } else {
+      showSyncStatus('saved');
+      toast('Nothing new in database','info');
+    }
+  }catch(e){
+    showSyncStatus('error');
+    toast('Could not reach database — working offline','err');
+    console.warn('Supabase pull error:',e);
+  }
+}
+
+// Push ALL local bookings to Supabase at once (initial seed / full sync)
+async function sbPushAll(){
+  try{
+    const resp=await fetch(SB_URL+'/rest/v1/bookings',{
+      method:'POST',
+      headers:{...SB_HEADERS,'Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify(data)
+    });
+    if(!resp.ok)throw new Error('push all failed '+resp.status);
+    showSyncStatus('saved');
+    toast('All bookings saved to database ✓','ok');
+  }catch(e){
+    showSyncStatus('error');
+    toast('Database upload failed — saved locally','err');
+    console.warn('Supabase push all error:',e);
+  }
+}
+
+// ── LOAD / PERSIST ─────────────────────────────────────────────────────────
+function loadData(){
+  try{
+    const saved=localStorage.getItem(LS_KEY);
+    if(saved){const d=JSON.parse(saved);if(Array.isArray(d)&&d.length)return d;}
+  }catch(e){}
+  return null;
+}
+function saveData(){
+  // Save locally first (instant)
+  try{localStorage.setItem(LS_KEY,JSON.stringify(data));}catch(e){}
+  // Debounce push to Supabase — 2s after last change
+  showSyncStatus('saving');
+  clearTimeout(_syncTimer);
+  _syncTimer=setTimeout(async()=>{
+    try{
+      await sbPushAll();
+    }catch(e){
+      showSyncStatus('error');
+    }
+  },2000);
+}
+function loadLeads(){
+  try{const s=localStorage.getItem(LS_LEADS);if(s)return JSON.parse(s);}catch(e){}
+  return [];
+}
+function saveLeads(){
+  try{localStorage.setItem(LS_LEADS,JSON.stringify(leads));}catch(e){}
+}
+function loadPayments(){
+  try{const s=localStorage.getItem(LS_PAYMENTS);if(s)return JSON.parse(s);}catch(e){}
+  return {};
+}
+function savePayments(){
+  try{localStorage.setItem(LS_PAYMENTS,JSON.stringify(payments));}catch(e){}
+}
+
+// ── INIT DATA ──────────────────────────────────────────────────────────────
+const SKIP_SERVICES=['Completed Projects','NO SHOW'];
+const RAW_CLEAN=RAW_BOOKINGS.filter(r=>r.service&&!SKIP_SERVICES.includes(r.service.trim())&&r.service.trim()!=='');
+
+function buildData(raw){
+  return raw.map((r,i)=>{
+    const dt=parseLocalDate(r.date);
+    let st='tbd';
+    if(dt)st=dt<TODAY?'completed':'upcoming';
+    return{...r,_id:r._id||('raw_'+i),_st:st};
+  });
+}
+
+let data;
+const saved=loadData();
+if(saved){
+  data=saved.map(r=>{
+    const dt=parseLocalDate(r.date);
+    let st=r._st||'tbd';
+    if(dt)st=dt<TODAY?'completed':'upcoming';
+    return{...r,_st:st};
+  });
+}else{
+  data=buildData(RAW_CLEAN);
+}
+
+let leads=loadLeads();
+let payments=loadPayments();
+
+// ── VIEW STATE ─────────────────────────────────────────────────────────────
+const V={
+  upcoming:{f:'all',q:'',p:1,pp:25,s:'asc'},
+  tbd:     {f:'all',q:'',p:1,pp:25,s:'asc'},
+  completed:{f:'all',q:'',p:1,pp:25,s:'desc'},
+  all:     {f:'all',q:'',p:1,pp:25,s:'asc'},
+};
+let curP='dashboard';
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+function $(id){return document.getElementById(id);}
+function fmt(v){const n=parseFloat(v);if(isNaN(n)||v===''||v===undefined)return'&#8212;';return'$'+n.toLocaleString('en-US',{minimumFractionDigits:0});}
+function bal(r){return Math.max(0,(parseFloat(r.total)||0)-(parseFloat(r.deposit)||0));}
+function pst(r){const b=bal(r);if(b<=0)return'paid';if((parseFloat(r.deposit)||0)>0)return'partial';return'unpaid';}
+function svcCat(s){
+  const l=(s||'').toLowerCase();
+  if(l.includes('mic')||l.includes('performance'))return'Mic Performance';
+  if(l.includes('photo & video')||l.includes('prom')||l.includes('wedding'))return'Event';
+  if(l.includes('photoshoot')||l.includes('photo')&&!l.includes('photo & video'))return'Photoshoot';
+  return'Music Video';
+}
+function svcDetail(s){
+  const m=(s||'').match(/\(([^)]+)\)/);
+  if(m)return m[1];
+  const l=(s||'').toLowerCase();
+  if(l.includes('run & gun')||l.includes('run and gun'))return'Run & Gun';
+  if(l.includes('full production'))return'Full Production';
+  if(l.includes('reel'))return'Reels';
+  if(l.includes('cine'))return'Cinematic';
+  if(l.includes('studio'))return'Studio';
+  if(l.includes('event'))return'Event';
+  if(l.includes('lifestyle'))return'Lifestyle';
+  if(l.includes('prom'))return'Prom';
+  if(l.includes('wedding'))return'Wedding';
+  if(l.includes('basic performance'))return'Basic Performance Package';
+  if(l.includes('pro performance'))return'Pro Performance Package';
+  if(l.includes('out of state'))return'Out Of State Package';
+  return'';
+}
+function svc(s){
+  const l=(s||'').toLowerCase();
+  if(l.includes('mic')||l.includes('performance'))return['sm','🔥🎙️'];
+  if(l.includes('event')||l.includes('prom')||l.includes('wedding'))return['spv','👔'];
+  if(l.includes('photoshoot')||l.includes('photo')&&!l.includes('photo & video'))return['sph','📸'];
+  return['sv','🎬'];
+}
+function svcName(s){
+  const l=(s||'').toLowerCase();
+  if(l.includes('music video')||l.includes('videoshoot'))return'Music Video';
+  if(l.includes('cinematic'))return'Music Video';
+  if(l.startsWith('music video (reels)')||l==='reels')return'Music Video';
+  if(l.includes('mic')||l.includes('performance'))return'Mic Performance';
+  if(l.includes('prom'))return['spv','👔'];
+  if(l.includes('photoshoot')||l.includes('photo')||l.includes('portrait')||l.includes('headshot')||l.includes('model portfolio')||l.includes('lifestyle'))return'Photoshoot';
+  if(l.includes('reel')||l.includes('vlog')||l.includes('bts')||l.includes('bundle'))return'Music Video';
+  if(l.includes('wedding'))return'Wedding';
+  if(l.includes('prom'))return['spv','👔'];
+  if(l.includes('recap'))return'Recap';
+  return'Other';
+}
+function strip(s){return(s||'').replace(/[\u{1F300}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();}
+function parseLocalDate(d){
+  if(!d||d==='TBD'||d==='')return null;
+  // parse YYYY-MM-DD as local time (not UTC) to avoid timezone shift
+  const m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  const dt=new Date(d);return isNaN(dt.getTime())?null:dt;
+}
+function dpill(d,st){
+  if(st==='completed')return'<span class="dp dp-done">&#10003; Shot</span>';
+  if(!d||d==='TBD'||d==='')return'<span class="dp dp-tbd">TBD</span>';
+  const dt=parseLocalDate(d);if(!dt)return'<span class="dp dp-tbd">'+d+'</span>';
+  const diff=(dt-TODAY)/86400000;
+  const lbl=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  if(diff<0)return'<span class="dp dp-past">'+lbl+'</span>';
+  if(diff<1)return'<span class="dp dp-soon" style="animation:pulse 1s infinite">TODAY</span>';
+  if(diff<=7)return'<span class="dp dp-soon">'+lbl+' &bull; '+Math.round(diff)+'d</span>';
+  return'<span class="dp dp-up">'+lbl+'</span>';
+}
+function fmtC(c){
+  if(!c||c==='')return'&#8212;';
+  const parts=c.split('|').map(p=>p.trim().replace(/[\u200F\u200E\u00A0]/g,'').trim()).filter(Boolean);
+  const full=parts.join(' · ');
+  // prefer a plain name first
+  for(const p of parts){
+    if(!p.startsWith('http')&&!p.startsWith('@')&&!/^[\d\s\+\(\)\-]+$/.test(p)){return`<span title="${full}">${p}</span>`;}
+  }
+  // fall back to @handle — plain text, no link
+  for(const p of parts){
+    if(p.startsWith('@')){return`<span title="${full}">${p}</span>`;}
+    if(p.startsWith('http')){const h='@'+(p.split('/').filter(Boolean).pop()||p);return`<span title="${full}">${h}</span>`;}
+  }
+  return`<span title="${full}">${parts[0]||'&#8212;'}</span>`;
+}
+function fmtCFull(c){
+  if(!c||c==='')return'&#8212;';
+  return c.split('|').map(p=>{
+    p=p.trim().replace(/[‏‎ ]/g,'').trim();
+    if(!p)return'';
+    if(p.startsWith('http')){const pts=p.split('/').filter(Boolean);const h=pts[pts.length-1]||p;return'<a href="'+p+'" target="_blank">@'+h+'</a>';}
+    return'<span>'+p+'</span>';
+  }).filter(Boolean).join('<br>');
+}
+function clientName(r){
+  if(r._clientName)return r._clientName;
+  const c=r.contact||'';
+  const parts=c.split('|').map(p=>p.trim().replace(/[\u200F\u200E\u00A0]/g,'').trim()).filter(Boolean);
+  for(const p of parts){
+    if(!p.startsWith('http')&&!/^[\d\s\+\(\)\-]+$/.test(p)&&!p.includes('@')){return p;}
+  }
+  for(const p of parts){
+    if(p.startsWith('http')){const segs=p.split('/').filter(Boolean);return('@'+(segs[segs.length-1]||''));}
+  }
+  return parts[0]||'Unknown';
+}
+
+// ── COUNTS ─────────────────────────────────────────────────────────────────
+function updateCounts(){
+  $('tc-upcoming').textContent=data.filter(r=>r._st==='upcoming').length;
+  $('tc-tbd').textContent=data.filter(r=>r._st==='tbd').length;
+  $('tc-completed').textContent=data.filter(r=>r._st==='completed').length;
+  $('tc-all').textContent=data.length;
+  // clients: unique
+  const names=new Set(data.map(r=>clientName(r)));
+  $('tc-clients').textContent=names.size;
+  $('tc-leads').textContent=leads.length;
+}
+
+// ── PAGE ROUTING ───────────────────────────────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  curP=id;
+  if(id==='dashboard')renderDash();
+  else if(id==='clients')renderClients();
+  else if(id==='leads')renderLeads();
+  else if(id==='calendar')renderCalendar();
+  else renderTable(id);
+}
+
+// ── SEARCH ─────────────────────────────────────────────────────────────────
+function handleSearch(v){
+  Object.keys(V).forEach(k=>{V[k].q=v.toLowerCase();V[k].p=1;});
+  if(curP!=='dashboard'&&curP!=='clients'&&curP!=='leads')renderTable(curP);
+  else if(curP==='clients')renderClients();
+}
+function setF(view,f,el){
+  V[view].f=f;V[view].p=1;
+  el.closest('.filter-tabs').querySelectorAll('.ft').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTable(view);
+}
+function toggleSort(view){
+  V[view].s=V[view].s==='asc'?'desc':'asc';V[view].p=1;
+  const btn=$('sb-'+view);
+  if(btn){btn.innerHTML='&#128197; Date '+(V[view].s==='asc'?'&#8595;':'&#8593;');btn.classList.toggle('on',true);}
+  renderTable(view);
+}
+function goP(view,p){
+  const f=seg(view);const pages=Math.ceil(f.length/V[view].pp);
+  V[view].p=Math.max(1,Math.min(pages,p));renderTable(view);
+}
+function seg(view){
+  let base=view==='all'?[...data]:data.filter(r=>r._st===view);
+  const{f,q,s}=V[view];
+  if(f==='video')base=base.filter(r=>{const l=(r.service||'').toLowerCase();return l.includes('music video')||l.includes('videoshoot')||l.includes('reel')||l.includes('vlog')||l.includes('bts')||l.includes('bundle');});
+  else if(f==='mic')base=base.filter(r=>{const l=(r.service||'').toLowerCase();return l.includes('mic')||l.includes('performance');});
+  else if(f==='photo')base=base.filter(r=>{const l=(r.service||'').toLowerCase();return l.includes('photoshoot')||l.includes('photo')||l.includes('portrait')||l.includes('headshot')||l.includes('model portfolio')||l.includes('lifestyle');});
+  if(q)base=base.filter(r=>[r.service,r.contact,r.notes,r.date].join(' ').toLowerCase().includes(q));
+  base.sort((a,b)=>{
+    const da=parseLocalDate(a.date),db=parseLocalDate(b.date);
+    const va=da?da.getTime():Infinity,vb=db?db.getTime():Infinity;
+    return s==='asc'?va-vb:vb-va;
+  });
+  return base;
+}
+
+// ── TABLE ──────────────────────────────────────────────────────────────────
+function renderTable(view){
+  const showDate=view!=='tbd';
+  const filtered=seg(view);
+  const{p,pp}=V[view];
+  const total=filtered.length,pages=Math.max(1,Math.ceil(total/pp));
+  const start=(p-1)*pp,slice=filtered.slice(start,start+pp);
+  const tbody=$('tb-'+view);
+  tbody.innerHTML='';
+  if(!slice.length){
+    tbody.innerHTML='<tr><td colspan="11"><div class="empty"><div class="empty-icon">&#128235;</div><p>No bookings found</p></div></td></tr>';
+  }else{
+    slice.forEach((r,i)=>{
+      const[sc,si]=svc(r.service||'');
+      const ps=pst(r),b=bal(r);
+      const bm={paid:'b-paid',partial:'b-part',unpaid:'b-unp'};
+      const bt={paid:'Paid',partial:'Partial',unpaid:'Unpaid'};
+      const dateCol=showDate?`<td>${dpill(r.date,r._st)}</td><td class="td-time">${r.time||'&#8212;'}</td>`:'';
+      tbody.innerHTML+=`<tr onclick="openDrawer('${r._id}')">
+        <td class="td-num">${start+i+1}</td>
+        <td class="td-svc"><span class="stag ${sc} svc-editable" title="Click to change service" onclick="event.stopPropagation();editSvcInline(this,'${r._id}')">${si} ${svcCat(r.service||'')}</span></td>
+        <td class="td-detail"><span class="dtag">${svcDetail(r.service||'')}</span></td>
+        <td class="td-r"><span class="am am-t">${fmt(r.total)}</span></td>
+        <td class="td-r"><span class="am am-d">${fmt(r.deposit)}</span></td>
+        <td class="td-r"><span class="am ${b<=0?'am-c':'am-b'}">${b>0?fmt(b):'&#10003;'}</span></td>
+        <td><span class="badge ${bm[ps]}">${bt[ps]}</span></td>
+        ${dateCol}
+        <td class="td-contact">${fmtC(r.contact)}</td>
+        <td class="td-notes">${r.notes||'&#8212;'}</td>
+        <td onclick="event.stopPropagation()"><div class="acts">
+          ${b>0?`<div class="ia pay" onclick="openPayModal('${r._id}')" title="Log Payment">&#36;</div>`:''}
+          <div class="ia" onclick="openEdit('${r._id}')" title="Edit">&#9999;</div>
+          <div class="ia del" onclick="delRow('${r._id}')" title="Delete">&#128465;</div>
+        </div></td>
+      </tr>`;
+    });
+  }
+  const pg=$('pgn-'+view);
+  let h=`<div class="pgn-info">Showing ${Math.min(start+1,total)}&ndash;${Math.min(start+pp,total)} of <strong>${total}</strong></div><div class="pgn-btns">`;
+  h+=`<button class="pb" onclick="goP('${view}',${p-1})" ${p<=1?'disabled':''}>&#8249;</button>`;
+  const sp2=Math.max(1,p-2),ep=Math.min(pages,sp2+4);
+  for(let pg2=sp2;pg2<=ep;pg2++)h+=`<button class="pb ${pg2===p?'active':''}" onclick="goP('${view}',${pg2})">${pg2}</button>`;
+  h+=`<button class="pb" onclick="goP('${view}',${p+1})" ${p>=pages?'disabled':''}>&#8250;</button></div>`;
+  pg.innerHTML=h;
+}
+
+// ── MINI CALENDAR (dashboard) ──────────────────────────────────────────────
+let dashCalYear=TODAY.getFullYear(), dashCalMonth=TODAY.getMonth();
+const MINI_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MINI_DAYS=['S','M','T','W','T','F','S'];
+
+function dashCalNav(dir){
+  dashCalMonth+=dir;
+  if(dashCalMonth>11){dashCalMonth=0;dashCalYear++;}
+  else if(dashCalMonth<0){dashCalMonth=11;dashCalYear--;}
+  renderMiniCal();
+}
+
+function renderMiniCal(){
+  const titleEl=$('dash-cal-title');
+  const gridEl=$('dash-mini-cal');
+  if(!titleEl||!gridEl)return;
+  titleEl.textContent=MINI_MONTHS[dashCalMonth]+' '+dashCalYear;
+
+  // Build date → bookings map
+  const byDate={};
+  data.forEach(r=>{
+    const dt=parseLocalDate(r.date);if(!dt)return;
+    const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    if(!byDate[key])byDate[key]=[];
+    byDate[key].push(r);
+  });
+
+  const firstDay=new Date(dashCalYear,dashCalMonth,1);
+  const startCell=new Date(firstDay);
+  startCell.setDate(startCell.getDate()-firstDay.getDay());
+
+  let html=`<div class="mini-cal-dow">${MINI_DAYS.map(d=>`<div class="mini-cal-dow-cell">${d}</div>`).join('')}</div>`;
+  html+='<div class="mini-cal-grid">';
+
+  for(let i=0;i<42;i++){
+    const d=new Date(startCell);d.setDate(d.getDate()+i);
+    const isThisMonth=d.getMonth()===dashCalMonth;
+    const isToday=d.getFullYear()===TODAY.getFullYear()&&d.getMonth()===TODAY.getMonth()&&d.getDate()===TODAY.getDate();
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const bookings=byDate[key]||[];
+    const count=bookings.length;
+    const hasEvent=count>0;
+    const classes=['mc-cell',!isThisMonth?'other-month':'',isToday?'today':'',hasEvent?'has-event':''].filter(Boolean).join(' ');
+
+    let clickHandler='';
+    if(hasEvent){
+      if(count===1){
+        clickHandler=`onclick="openDrawer('${bookings[0]._id}')"`;
+      } else {
+        // encode ids as JSON-safe comma list
+        const ids=bookings.map(r=>r._id).join('|');
+        clickHandler=`onclick="openMiniDayPopup('${key}','${ids}')"`;
+      }
+    }
+
+    const badge=count>1?`<div class="mc-badge">${count}</div>`:'';
+    html+=`<div class="${classes}" ${clickHandler}>
+      <div class="mc-day">${d.getDate()}</div>
+      <div class="mc-dot"></div>
+      ${badge}
+    </div>`;
+  }
+  html+='</div>';
+  gridEl.innerHTML=html;
+}
+
+function openMiniDayPopup(dateKey,idsStr){
+  const ids=idsStr.split('|');
+  const bookings=ids.map(id=>data.find(r=>r._id===id)).filter(Boolean);
+  if(!bookings.length)return;
+  // Parse display date
+  const [y,m,dd]=dateKey.split('-');
+  const dateLabel=new Date(+y,+m-1,+dd).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+  const el=$('mini-day-popup');
+  el.innerHTML=`
+    <div class="mini-day-popup-inner">
+      <div class="mini-day-popup-head">
+        <div style="font-size:13px;font-weight:800;color:var(--gold2);">&#128197; ${dateLabel}</div>
+        <button class="mx" onclick="closeMiniDayPopup()">&#10005;</button>
+      </div>
+      <div class="mini-day-popup-list">
+        ${bookings.map(r=>{
+          const[sc,si]=svc(r.service||'');
+          const b=bal(r);
+          return`<div class="mini-day-item" onclick="closeMiniDayPopup();openDrawer('${r._id}')">
+            <span class="stag ${sc}" style="font-size:10px;">${si} ${svcCat(r.service||'')}</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
+              <span style="font-size:11px;color:var(--t2);">${r.time||'No time set'}</span>
+              <span class="am am-t" style="font-size:10px;">${fmt(r.total)}</span>
+              ${b>0?`<span class="am am-b" style="font-size:10px;">owes ${fmt(b)}</span>`:`<span style="font-size:10px;color:var(--green);">paid &#10003;</span>`}
+            </div>
+            <div style="font-size:10px;color:var(--t2);margin-top:3px;">${clientName(r)||'&mdash;'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  el.style.display='flex';
+}
+function closeMiniDayPopup(){$('mini-day-popup').style.display='none';}
+
+// ── BALANCE DUE ALERTS ────────────────────────────────────────────────────
+function renderBalanceAlerts(){
+  const wrap=$('balance-alerts-wrap');
+  if(!wrap)return;
+  const now=new Date(TODAY);
+  // Find upcoming shoots with outstanding balance, sorted by date
+  const alerts=data
+    .filter(r=>r._st==='upcoming'&&bal(r)>0)
+    .map(r=>{
+      const dt=parseLocalDate(r.date);
+      const days=dt?Math.ceil((dt-now)/86400000):null;
+      return{...r,_days:days,_dt:dt};
+    })
+    .filter(r=>r._days!==null&&r._days<=30)
+    .sort((a,b)=>a._days-b._days);
+
+  if(!alerts.length){wrap.innerHTML='';return;}
+
+  const rows=alerts.map(r=>{
+    const cn=clientName(r);
+    const b=bal(r);
+    const d=r._days;
+    const urgCls=d<=2?'urgent':d<=7?'soon':'later';
+    const urgLbl=d===0?'TODAY':d===1?'TOMORROW':'In '+d+'d';
+    return`<div class="bal-row" onclick="openDrawer('${r._id}')">
+      <span class="bal-days ${urgCls}">${urgLbl}</span>
+      <div style="flex:1;min-width:0;">
+        <div class="bal-name priv-blur-name">${cn}</div>
+        <div class="bal-svc">${svcCat(r.service||'')} ${svcDetail(r.service||'')?'· '+svcDetail(r.service||''):''}</div>
+      </div>
+      <span class="bal-owe">${fmt(b)}</span>
+      <button class="bal-pay-btn" onclick="event.stopPropagation();openPayModal('${r._id}')">$ Pay</button>
+    </div>`;
+  }).join('');
+
+  if(window._balCollapsed===undefined)window._balCollapsed=true;
+  const collapsed=window._balCollapsed===true;
+  wrap.innerHTML=`<div class="bal-alert-wrap">
+    <div class="bal-alert-head" onclick="toggleBalAlerts()">
+      <div class="bal-alert-title">
+        <span style="font-size:16px;">⚠️</span>
+        Balance Due — ${alerts.length} shoot${alerts.length>1?'s':''} coming up with money still owed
+      </div>
+      <div class="bal-alert-right">
+        <span style="font-size:11px;color:var(--t2);">Next 30 days</span>
+        <span class="bal-chevron${collapsed?'':' open'}" id="bal-chevron">&#9660;</span>
+      </div>
+    </div>
+    <div class="bal-alert-body${collapsed?' collapsed':''}" id="bal-alert-body" style="max-height:${collapsed?'0':rows.length*80+'px'}">${rows}</div>
+  </div>`;
+}
+
+function toggleBalAlerts(){
+  window._balCollapsed=!window._balCollapsed;
+  const body=$('bal-alert-body');
+  const chev=$('bal-chevron');
+  if(!body||!chev)return;
+  if(window._balCollapsed){
+    body.style.maxHeight=body.scrollHeight+'px';
+    requestAnimationFrame(()=>{body.classList.add('collapsed');body.style.maxHeight='0';});
+    chev.classList.remove('open');
+  }else{
+    body.classList.remove('collapsed');
+    body.style.maxHeight=body.scrollHeight+200+'px';
+    chev.classList.add('open');
+  }
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+function renderDash(){
+  updateCounts();
+  renderBalanceAlerts();
+  const tot=data.reduce((s,r)=>s+(parseFloat(r.total)||0),0);
+  const col=data.reduce((s,r)=>s+(parseFloat(r.deposit)||0),0);
+  const out=data.reduce((s,r)=>s+bal(r),0);
+  const up=data.filter(r=>r._st==='upcoming').length;
+  const tbd=data.filter(r=>r._st==='tbd').length;
+  const done=data.filter(r=>r._st==='completed').length;
+  const colPct=tot>0?Math.round(col/tot*100):0;
+
+  // ── KPI CARDS ──
+  $('kpi-row').innerHTML=`
+    <div class="kpi">
+      <div class="kpi-accent" style="background:linear-gradient(90deg,var(--gold),var(--gold2))"></div>
+      <div class="kpi-glow" style="background:var(--gold)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:rgba(212,168,67,.15);color:var(--gold2);">&#128176;</div>
+        <span class="kpi-badge" style="background:rgba(212,168,67,.15);color:var(--gold2);">${data.length} total</span>
+      </div>
+      <div class="kpi-label">Total Booked</div>
+      <div class="kpi-val" style="color:var(--gold2)">${fmt(tot)}</div>
+      <div class="kpi-footer">
+        <span class="kpi-sub">All-time bookings</span>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--green)"></div>
+      <div class="kpi-glow" style="background:var(--green)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:rgba(62,207,133,.12);color:var(--green);">&#10003;</div>
+        <span class="kpi-badge" style="background:rgba(62,207,133,.12);color:var(--green);">${colPct}%</span>
+      </div>
+      <div class="kpi-label">Collected</div>
+      <div class="kpi-val" style="color:var(--green)">${fmt(col)}</div>
+      <div class="kpi-footer">
+        <div style="flex:1;height:4px;background:var(--s4);border-radius:99px;overflow:hidden;">
+          <div style="width:${colPct}%;height:100%;background:var(--green);border-radius:99px;transition:width .6s;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--red)"></div>
+      <div class="kpi-glow" style="background:var(--red)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:rgba(240,81,74,.12);color:#ff7b75;">&#9651;</div>
+        <span class="kpi-badge" style="background:rgba(240,81,74,.12);color:#ff7b75;">${data.filter(r=>pst(r)!=='paid').length} unpaid</span>
+      </div>
+      <div class="kpi-label">Outstanding</div>
+      <div class="kpi-val" style="color:#ff7b75">${fmt(out)}</div>
+      <div class="kpi-footer">
+        <span class="kpi-sub">Balance still owed</span>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--blue)"></div>
+      <div class="kpi-glow" style="background:var(--blue)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:rgba(77,168,245,.12);color:var(--blue);">&#128197;</div>
+        <span class="kpi-badge" style="background:rgba(77,168,245,.12);color:var(--blue);">${tbd} need date</span>
+      </div>
+      <div class="kpi-label">Upcoming Shoots</div>
+      <div class="kpi-val" style="color:var(--blue)">${up}</div>
+      <div class="kpi-footer">
+        <span class="kpi-sub">${done} completed</span>
+      </div>
+    </div>`;
+
+  // ── SVG REVENUE CHART ──
+  const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const SHORT=['J','F','M','A','M','J','J','A','S','O','N','D'];
+  const byM=new Array(12).fill(0);
+  data.forEach(r=>{const dt=parseLocalDate(r.date);if(dt&&dt.getFullYear()===TODAY.getFullYear())byM[dt.getMonth()]+=(parseFloat(r.total)||0);});
+  const mx=Math.max(...byM,1);
+  const yearTot=byM.reduce((a,b)=>a+b,0);
+  const curM=TODAY.getMonth();
+
+  // Header total
+  $('dash-revenue-total').innerHTML=`
+    <div style="font-size:22px;font-weight:900;color:var(--gold2);letter-spacing:-1px;">${fmt(yearTot)}</div>
+    <div style="font-size:11px;color:var(--t2);margin-top:2px;">${TODAY.getFullYear()} revenue</div>`;
+
+  // Build SVG bar chart
+  const W=600,H=130,PAD_L=10,PAD_R=10,PAD_TOP=14,BAR_GAP=6;
+  const cols2=12;
+  const barW=Math.floor((W-PAD_L-PAD_R-(cols2-1)*BAR_GAP)/cols2);
+  let svgBars='',svgLabels='';
+  byM.forEach((v,i)=>{
+    const x=PAD_L+i*(barW+BAR_GAP);
+    const bh=v>0?Math.max(6,Math.round((v/mx)*(H-PAD_TOP))):3;
+    const y=H-bh;
+    const isNow=i===curM;
+    const col2=isNow?'url(#barGradActive)':'url(#barGrad)';
+    const opacity=v>0?'1':'0.25';
+    const label=v>0?'$'+(v>=1000?(v/1000).toFixed(v%1000===0?0:1)+'k':v):'' ;
+    svgBars+=`<g class="rev-bar-col" onclick="void(0)">
+      <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="5" fill="${col2}" opacity="${opacity}" class="rev-bar-fill"/>
+      ${isNow?`<rect x="${x}" y="${H}" width="${barW}" height="2" rx="1" fill="var(--gold2)" opacity="0.5"/>`:''}
+      ${v>0&&bh>18?`<text x="${x+barW/2}" y="${y-4}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--t2)">${label}</text>`:''}
+    </g>`;
+    svgLabels+=`<div style="flex:1;text-align:center;font-size:9.5px;color:${isNow?'var(--gold2)':'var(--t2)'};font-weight:${isNow?'800':'600'};">${SHORT[i]}</div>`;
+  });
+
+  const svgEl=$('rev-chart-svg');
+  if(svgEl){
+    svgEl.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svgEl.innerHTML=`
+      <defs>
+        <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d4a843" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#d4a843" stop-opacity="0.2"/>
+        </linearGradient>
+        <linearGradient id="barGradActive" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f0c060" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#d4a843" stop-opacity="0.5"/>
+        </linearGradient>
+      </defs>
+      <line x1="${PAD_L}" y1="${H}" x2="${W-PAD_R}" y2="${H}" stroke="var(--border)" stroke-width="1"/>
+      ${svgBars}`;
+    $('rev-chart-labels').innerHTML=svgLabels;
+  }
+
+  // ── PIPELINE COLUMNS ──
+  const pipeCols=[
+    {k:'upcoming',l:'Upcoming',c:'var(--blue)',bg:'rgba(77,168,245,.1)'},
+    {k:'tbd',l:'Needs Date',c:'var(--yellow)',bg:'rgba(245,200,66,.1)'},
+    {k:'completed',l:'Completed',c:'var(--green)',bg:'rgba(62,207,133,.1)'},
+  ];
+  $('pipeline').innerHTML=pipeCols.map(col=>{
+    const rows=data.filter(r=>r._st===col.k).sort((a,b)=>{
+      const da=parseLocalDate(a.date)||new Date(9e12),db=parseLocalDate(b.date)||new Date(9e12);
+      return da-db;
+    }).slice(0,4);
+    const cards=rows.length?rows.map(r=>{
+      const[,si]=svc(r.service||'');const b=bal(r);const cn=clientName(r);
+      return`<div class="pcard" onclick="openDrawer('${r._id}')">
+        <div class="pcard-top"><div class="pcard-name">${si} ${svcCat(r.service||'')}</div><div class="pcard-amt">${fmt(r.total)}</div></div>
+        <div class="pcard-bottom">${dpill(r.date,r._st)}<span style="font-size:10px;font-weight:700;${b>0?'color:#ff7b75':'color:var(--t2)'}" class="priv-val">${b>0?'owes '+fmt(b):'paid &#10003;'}</span></div>
+        <div class="pcard-contact">${cn}</div>
+      </div>`;
+    }).join(''):`<div style="text-align:center;padding:28px 10px;font-size:11px;color:var(--t3);">&#8212; Empty &#8212;</div>`;
+    const cnt=data.filter(r=>r._st===col.k).length;
+    return`<div class="pipeline-col">
+      <div class="pipeline-head">
+        <div class="pipeline-label"><span style="width:7px;height:7px;border-radius:50%;background:${col.c};display:inline-block;flex-shrink:0;"></span>${col.l}</div>
+        <span class="pipeline-badge" style="background:${col.bg};color:${col.c};">${cnt}</span>
+      </div>
+      <div class="pipeline-body">${cards}</div>
+    </div>`;
+  }).join('');
+
+  // ── NEXT 30 DAYS TABLE ──
+  const soon=data.filter(r=>{const dt=parseLocalDate(r.date);return dt&&dt>=TODAY&&dt<=THIRTY;}).sort((a,b)=>(parseLocalDate(a.date)||0)-(parseLocalDate(b.date)||0));
+  $('dash-soon').innerHTML=soon.length?`<table style="table-layout:fixed;width:100%;"><colgroup><col class="c-svc"><col class="c-detail"><col class="c-date"><col class="c-time"><col class="c-money"><col class="c-money"><col class="c-contact"></colgroup>
+    <thead><tr><th>Service</th><th>Detail</th><th>Date</th><th class="td-time" style="text-align:left;">Time</th><th class="th-r">Total</th><th class="th-r">Balance</th><th>Contact</th></tr></thead>
+    <tbody>${soon.map(r=>{const[sc,si]=svc(r.service||'');const b=bal(r);return`<tr onclick="openDrawer('${r._id}')">
+      <td><span class="stag ${sc} svc-editable" title="Click to change service" onclick="event.stopPropagation();editSvcInline(this,'${r._id}')">${si} ${svcCat(r.service||'')}</span></td>
+      <td class="td-detail"><span class="dtag">${svcDetail(r.service||'')}</span></td>
+      <td>${dpill(r.date,r._st)}</td>
+      <td class="td-time">${r.time||'&#8212;'}</td>
+      <td class="td-r"><span class="am am-t">${fmt(r.total)}</span></td>
+      <td class="td-r"><span class="am ${b<=0?'am-c':'am-b'}">${b>0?fmt(b):'&#10003;'}</span></td>
+      <td class="td-contact">${fmtC(r.contact)}</td>
+    </tr>`;}).join('')}</tbody></table>`
+  :'<div class="empty"><div class="empty-icon">&#127919;</div><p>No shoots in the next 30 days</p></div>';
+
+  // ── DONUT PAYMENT STATUS ──
+  const pd=data.filter(r=>pst(r)==='paid').length;
+  const pt=data.filter(r=>pst(r)==='partial').length;
+  const pu=data.filter(r=>pst(r)==='unpaid').length;
+  const tt=Math.max(data.length,1);
+  const donutData=[
+    {pct:pd/tt,color:'#3ecf85',label:'Paid',count:pd},
+    {pct:pt/tt,color:'#f5c842',label:'Partial',count:pt},
+    {pct:pu/tt,color:'#f0514a',label:'Unpaid',count:pu},
+  ];
+  // Build SVG donut (r=34, cx=42, cy=42, circumference=213.6)
+  const R=34,CX=42,CY=42,CIRC=2*Math.PI*R;
+  let donutSVG='',offset=0;
+  // background track
+  donutSVG+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--s4)" stroke-width="10"/>`;
+  donutData.forEach(d=>{
+    if(d.pct<=0)return;
+    const dash=d.pct*CIRC;
+    donutSVG+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${d.color}" stroke-width="10"
+      stroke-dasharray="${dash.toFixed(2)} ${(CIRC-dash).toFixed(2)}"
+      stroke-dashoffset="${(-offset*CIRC+CIRC/4).toFixed(2)}"
+      stroke-linecap="butt" style="transition:stroke-dasharray .6s;"/>`;
+    offset+=d.pct;
+  });
+  // Center label
+  donutSVG+=`<text x="${CX}" y="${CY-5}" text-anchor="middle" font-size="13" font-weight="900" fill="var(--text)">${Math.round(pd/tt*100)}%</text>
+    <text x="${CX}" y="${CY+9}" text-anchor="middle" font-size="8.5" fill="var(--t2)" font-weight="600">PAID</text>`;
+  const donutEl=$('donut-svg');
+  if(donutEl)donutEl.innerHTML=donutSVG;
+
+  $('pay-breakdown').innerHTML=donutData.map(d=>`
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="width:8px;height:8px;border-radius:50%;background:${d.color};flex-shrink:0;display:inline-block;"></span>
+      <span style="font-size:12px;color:var(--t2);flex:1;">${d.label}</span>
+      <span style="font-size:13px;font-weight:800;color:var(--text);">${d.count}</span>
+      <span style="font-size:11px;color:var(--t3);width:32px;text-align:right;">${Math.round(d.pct*100)}%</span>
+    </div>`).join('');
+
+  // ── SERVICE MIX ──
+  const sm={};data.forEach(r=>{const n=svcName(r.service||'');sm[n]=(sm[n]||0)+1;});
+  const sc2={'Music Video':'var(--blue)','Mic Performance':'var(--purple)','Photoshoot':'var(--green)','Event':'var(--yellow)','Wedding':'var(--gold2)','Prom':'var(--yellow)','Recap':'var(--yellow)','Other':'var(--t2)'};
+  const st2=Math.max(Object.values(sm).reduce((a,b)=>a+b,0),1);
+  $('svc-breakdown').innerHTML=Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+    <div class="breakdown-row">
+      <div class="br-dot" style="background:${sc2[k]||'var(--t2)'}"></div>
+      <div class="br-label">${k}</div>
+      <div class="br-bar-wrap"><div class="br-bar" style="width:${Math.round(v/st2*100)}%;background:${sc2[k]||'var(--t2)'}"></div></div>
+      <div class="br-count">${v}</div>
+    </div>`).join('');
+
+  // ── QUICK STATS ──
+  const avgDeal=data.length?tot/data.length:0;
+  const paidAmt=data.reduce((s,r)=>s+(pst(r)==='paid'?(parseFloat(r.total)||0):0),0);
+  const nextShoot=data.filter(r=>r._st==='upcoming').sort((a,b)=>(parseLocalDate(a.date)||9e12)-(parseLocalDate(b.date)||9e12))[0];
+  const nextDt=nextShoot?parseLocalDate(nextShoot.date):null;
+  const daysTo=nextDt?Math.ceil((nextDt-TODAY)/86400000):null;
+  const topSvc=Object.entries(sm).sort((a,b)=>b[1]-a[1])[0];
+  $('quick-stats').innerHTML=[
+    ['Avg Deal Size', fmt(avgDeal)],
+    ['Fully Paid', fmt(paidAmt)],
+    ['Collect Rate', tot>0?Math.round(col/tot*100)+'%':'—'],
+    ['Top Service', topSvc?topSvc[0]:'—'],
+    ['Next Shoot', daysTo!==null?(daysTo===0?'Today':daysTo===1?'Tomorrow':'In '+daysTo+'d'):'—'],
+    ['Clients Total', Object.keys((()=>{const m={};data.forEach(r=>{const n=clientName(r);m[n]=1;});return m;})()).length+''],
+  ].map(([l,v])=>`<div class="qs-row"><span class="qs-label">${l}</span><span class="qs-val">${v}</span></div>`).join('');
+
+  renderMiniCal();
+}
+
+// ── CLIENTS ────────────────────────────────────────────────────────────────
+function renderClients(){
+  const q=($('client-search')||{}).value||'';
+  const map={};
+  data.forEach(r=>{
+    const n=clientName(r);
+    if(!map[n])map[n]={name:n,bookings:[],total:0,deposit:0,contact:r.contact||''};
+    map[n].bookings.push(r);
+    map[n].total+=(parseFloat(r.total)||0);
+    map[n].deposit+=(parseFloat(r.deposit)||0);
+  });
+  let clients=Object.values(map).sort((a,b)=>b.total-a.total);
+  if(q)clients=clients.filter(c=>c.name.toLowerCase().includes(q.toLowerCase()));
+  $('tc-clients').textContent=Object.keys(map).length;
+  $('client-grid').innerHTML=clients.length?clients.map(c=>{
+    const sorted=c.bookings.sort((a,b)=>new Date(b.date)-new Date(a.date));
+    const last=sorted[0];
+    const owed=c.total-c.deposit;
+    return`<div class="ccard" onclick="openClientModal('${encodeURIComponent(c.name)}')">
+      <div class="ccard-top">
+        <div class="ccard-name">${c.name}</div>
+        <div class="ccard-count">${c.bookings.length} shoot${c.bookings.length!==1?'s':''}</div>
+      </div>
+      <div class="ccard-stats">
+        <div class="ccard-stat"><div class="ccard-stat-l">Total</div><div class="ccard-stat-v" style="color:var(--gold2)">${fmt(c.total)}</div></div>
+        <div class="ccard-stat"><div class="ccard-stat-l">Paid</div><div class="ccard-stat-v" style="color:var(--green)">${fmt(c.deposit)}</div></div>
+        ${owed>0?`<div class="ccard-stat"><div class="ccard-stat-l">Owes</div><div class="ccard-stat-v" style="color:var(--red)">${fmt(owed)}</div></div>`:''}
+      </div>
+      <div class="ccard-last">Last: ${last.date&&last.date!=='TBD'?new Date(last.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):last.service}</div>
+    </div>`;
+  }).join(''):'<div style="padding:40px;text-align:center;color:var(--t2)">No clients found</div>';
+}
+
+function openClientModal(encoded){
+  const name=decodeURIComponent(encoded);
+  const bookings=data.filter(r=>clientName(r)===name).sort((a,b)=>{
+    const da=new Date(a.date),db=new Date(b.date);
+    return(isNaN(db)?Infinity:db.getTime())-(isNaN(da)?Infinity:da.getTime());
+  });
+  const tot=bookings.reduce((s,r)=>s+(parseFloat(r.total)||0),0);
+  const dep=bookings.reduce((s,r)=>s+(parseFloat(r.deposit)||0),0);
+  $('cm-title').textContent=name;
+  $('cm-body').innerHTML=`
+    <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+      <div class="mbox" style="flex:1;min-width:100px;"><div class="mbox-l">Bookings</div><div class="mbox-v" style="color:var(--blue)">${bookings.length}</div></div>
+      <div class="mbox" style="flex:1;min-width:100px;"><div class="mbox-l">Total Value</div><div class="mbox-v am-t">${fmt(tot)}</div></div>
+      <div class="mbox" style="flex:1;min-width:100px;"><div class="mbox-l">Collected</div><div class="mbox-v am-d">${fmt(dep)}</div></div>
+      ${tot-dep>0?`<div class="mbox" style="flex:1;min-width:100px;"><div class="mbox-l">Outstanding</div><div class="mbox-v am-b">${fmt(tot-dep)}</div></div>`:''}
+    </div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t2);margin-bottom:10px;">Booking History</div>
+    <div style="overflow-x:auto;"><table style="table-layout:fixed;width:100%;"><colgroup><col class="c-svc"><col class="c-detail"><col class="c-date"><col class="c-money"><col class="c-money"><col class="c-money"><col class="c-pay"></colgroup>
+      <thead><tr><th>Service</th><th>Detail</th><th>Date</th><th class="th-r">Total</th><th class="th-r">Deposit</th><th class="th-r">Balance</th><th>Status</th></tr></thead>
+      <tbody>${bookings.map(r=>{
+        const[sc,si]=svc(r.service||'');const b=bal(r);
+        const bm={paid:'b-paid',partial:'b-part',unpaid:'b-unp'};
+        const ps=pst(r);
+        return`<tr onclick="openDrawer('${r._id}');closeClientModal()">
+          <td><span class="stag ${sc} svc-editable" title="Click to change service" onclick="event.stopPropagation();editSvcInline(this,'${r._id}')">${si} ${svcCat(r.service||'')}</span></td>
+          <td class="td-detail"><span class="dtag">${svcDetail(r.service||'')}</span></td>
+          <td>${dpill(r.date,r._st)}</td>
+          <td><span class="am am-t">${fmt(r.total)}</span></td>
+          <td><span class="am am-d">${fmt(r.deposit)}</span></td>
+          <td><span class="am ${b<=0?'am-c':'am-b'}">${b>0?fmt(b):'&#10003;'}</span></td>
+          <td><span class="badge ${bm[ps]}">${ps}</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  $('client-modal').classList.remove('hidden');
+}
+function closeClientModal(){$('client-modal').classList.add('hidden');}
+
+// ── MERGE CLIENTS ──────────────────────────────────────────────────────────
+let mergeSelA=null,mergeSelB=null,mergeKeep=null;
+
+function getClientMap(){
+  const map={};
+  data.forEach(r=>{
+    const n=clientName(r);
+    if(!map[n])map[n]={name:n,bookings:[],total:0,deposit:0};
+    map[n].bookings.push(r);
+    map[n].total+=(parseFloat(r.total)||0);
+    map[n].deposit+=(parseFloat(r.deposit)||0);
+  });
+  return map;
+}
+
+function openMergeModal(){
+  mergeSelA=null;mergeSelB=null;mergeKeep=null;
+  $('merge-step2').style.display='none';
+  $('merge-confirm-btn').style.display='none';
+  $('merge-hint').textContent='Select two clients above to continue';
+  const map=getClientMap();
+  const clients=Object.values(map).sort((a,b)=>a.name.localeCompare(b.name));
+  $('merge-client-list').innerHTML=clients.map(c=>`
+    <div class="merge-client-item" id="mci-${encodeURIComponent(c.name)}" onclick="mergeSelectClient('${encodeURIComponent(c.name)}')">
+      <span>${c.name}</span>
+      <span class="mci-meta">${c.bookings.length} shoot${c.bookings.length!==1?'s':''} &bull; ${fmt(c.total)}</span>
+    </div>`).join('');
+  $('merge-modal').classList.remove('hidden');
+}
+
+function mergeSelectClient(encoded){
+  const name=decodeURIComponent(encoded);
+  if(mergeSelA===name){
+    // deselect A
+    mergeSelA=mergeSelB;mergeSelB=null;
+  }else if(mergeSelB===name){
+    mergeSelB=null;
+  }else if(!mergeSelA){
+    mergeSelA=name;
+  }else if(!mergeSelB){
+    mergeSelB=name;
+  }else{
+    // already have two — replace B with new pick
+    mergeSelB=name;
+  }
+  // refresh highlight
+  document.querySelectorAll('.merge-client-item').forEach(el=>{
+    el.classList.remove('sel-a','sel-b');
+    const n=decodeURIComponent(el.id.replace('mci-',''));
+    if(n===mergeSelA)el.classList.add('sel-a');
+    else if(n===mergeSelB)el.classList.add('sel-b');
+  });
+  updateMergeStep2();
+}
+
+function updateMergeStep2(){
+  if(!mergeSelA||!mergeSelB){
+    $('merge-step2').style.display='none';
+    $('merge-confirm-btn').style.display='none';
+    $('merge-hint').textContent=mergeSelA?'Now select a second client':'Select two clients above to continue';
+    return;
+  }
+  $('merge-step2').style.display='block';
+  $('merge-hint').textContent='';
+  if(!mergeKeep||![mergeSelA,mergeSelB].includes(mergeKeep))mergeKeep=mergeSelA;
+  renderMergeKeepButtons();
+}
+
+function renderMergeKeepButtons(){
+  const map=getClientMap();
+  const ca=map[mergeSelA]||{bookings:[],total:0};
+  const cb=map[mergeSelB]||{bookings:[],total:0};
+  $('merge-keep-row').innerHTML=`
+    <button class="merge-keep-btn${mergeKeep===mergeSelA?' active':''}" onclick="setMergeKeep('${encodeURIComponent(mergeSelA)}')">${mergeSelA}<br><span style="font-size:10px;font-weight:500;color:var(--t2)">${ca.bookings.length} shoots &bull; ${fmt(ca.total)}</span></button>
+    <button class="merge-keep-btn${mergeKeep===mergeSelB?' active':''}" onclick="setMergeKeep('${encodeURIComponent(mergeSelB)}')">${mergeSelB}<br><span style="font-size:10px;font-weight:500;color:var(--t2)">${cb.bookings.length} shoots &bull; ${fmt(cb.total)}</span></button>`;
+  const discard=mergeKeep===mergeSelA?mergeSelB:mergeSelA;
+  const keepData=map[mergeKeep]||{bookings:[],total:0};
+  const discardData=map[discard]||{bookings:[],total:0};
+  const totalShoots=keepData.bookings.length+discardData.bookings.length;
+  const totalRev=keepData.total+discardData.total;
+  $('merge-preview').innerHTML=`<span style="color:var(--t2)">Result:</span> <strong>${mergeKeep}</strong> — ${totalShoots} shoots, ${fmt(totalRev)} total revenue<br><span style="color:var(--t3);font-size:10.5px;">"${discard}" will be removed and all their bookings moved to "${mergeKeep}"</span>`;
+  $('merge-confirm-btn').style.display='';
+}
+
+function setMergeKeep(encoded){
+  mergeKeep=decodeURIComponent(encoded);
+  renderMergeKeepButtons();
+}
+
+function confirmMerge(){
+  if(!mergeSelA||!mergeSelB||!mergeKeep)return;
+  const discard=mergeKeep===mergeSelA?mergeSelB:mergeSelA;
+  if(!confirm(`Merge "${discard}" into "${mergeKeep}"?\n\nAll bookings under "${discard}" will be reassigned to "${mergeKeep}". This cannot be undone.`))return;
+  // reassign all bookings with the discarded name to the kept name
+  data.forEach(r=>{
+    if(clientName(r)===discard){
+      // try to update the primary name field
+      if(r.contact&&r.contact.trim()===discard){r.contact=mergeKeep;}
+      if(r.notes&&r.notes.startsWith(discard)){r.notes=r.notes.replace(discard,mergeKeep);}
+      // store override in a _clientName field
+      r._clientName=mergeKeep;
+    }
+  });
+  saveData();
+  closeMergeModal();
+  renderClients();
+  toast(`Merged "${discard}" → "${mergeKeep}" ✓`,'ok');
+}
+
+function closeMergeModal(){
+  $('merge-modal').classList.add('hidden');
+  mergeSelA=null;mergeSelB=null;mergeKeep=null;
+}
+
+// ── LEADS ──────────────────────────────────────────────────────────────────
+const STAGES=[
+  {k:'inquired',l:'Inquired',c:'var(--t2)',bg:'rgba(128,128,168,.12)'},
+  {k:'quoted',  l:'Quoted',  c:'var(--blue)',bg:'rgba(96,165,250,.12)'},
+  {k:'booked',  l:'Booked',  c:'var(--yellow)',bg:'rgba(251,191,36,.12)'},
+  {k:'shot',    l:'Shot',    c:'var(--purple)',bg:'rgba(167,139,250,.12)'},
+  {k:'paid',    l:'Paid &#10003;',c:'var(--green)',bg:'rgba(52,211,153,.12)'},
+];
+function coldAge(lead){
+  if(!lead.lastTouched)return 999;
+  return Math.floor((Date.now()-new Date(lead.lastTouched).getTime())/86400000);
+}
+function renderLeads(){
+  $('tc-leads').textContent=leads.length;
+  $('leads-board').innerHTML=STAGES.map((s,si)=>{
+    const cards=leads.filter(l=>l.stage===s.k);
+    const nextStage=si<STAGES.length-1?STAGES[si+1].k:null;
+    return`<div class="lc">
+      <div class="lc-head">
+        <div class="lc-label"><span style="width:6px;height:6px;border-radius:50%;background:${s.c};display:inline-block"></span>${s.l}</div>
+        <span class="lc-count" style="background:${s.bg};color:${s.c}">${cards.length}</span>
+      </div>
+      <div class="lc-body">${cards.length?cards.map(lead=>{
+        const age=coldAge(lead);
+        const isHot=age>=10;
+        const isWarm=age>=5&&age<10;
+        const coldClass=isHot?'cold-hot':isWarm?'cold-warm':'';
+        const metaParts=[];
+        if(lead.source)metaParts.push(`<span class="lcard-src">${lead.source}</span>`);
+        if(isHot)metaParts.push(`<span class="lcard-cold hot">&#10052; ${age}d cold</span>`);
+        else if(isWarm)metaParts.push(`<span class="lcard-cold warm">&#9654; ${age}d ago</span>`);
+        const meta=metaParts.length?`<div class="lcard-meta">${metaParts.join('')}</div>`:'';
+        const touchedLine=lead.lastTouched&&age<5?`<div class="lcard-touched">Touched ${age===0?'today':`${age}d ago`}</div>`:'';
+        return`
+        <div class="lcard ${coldClass}">
+          <div class="lcard-name">${lead.name}</div>
+          ${meta}
+          <div class="lcard-svc">${lead.service||'&#8212;'}${lead.budget?` &bull; ${fmt(lead.budget)}`:''}</div>
+          <div class="lcard-foot">
+            <div class="lcard-btns">
+              ${nextStage?`<button class="lcard-btn lcard-btn-fwd" onclick="advanceLead('${lead.id}')">&#8594; Move Up</button>`:''}
+              <button class="lcard-btn" style="background:rgba(201,151,74,.12);color:var(--gold2);" onclick="editLead('${lead.id}')">&#9999;</button>
+              <button class="lcard-btn lcard-btn-del" onclick="deleteLead('${lead.id}')">&#10005;</button>
+            </div>
+            <button class="lcard-touch-btn" onclick="touchLead('${lead.id}')">&#10003; Touched</button>
+          </div>
+          ${touchedLine}
+          ${lead.stage==='booked'?`<button class="lcard-btn" style="background:rgba(52,211,153,.15);color:var(--green);width:100%;margin-top:8px;" onclick="convertLeadToBooking('${lead.id}')">+ Convert to Booking</button>`:''}
+          ${lead.notes?`<div style="font-size:10px;color:var(--t2);margin-top:6px;border-top:1px solid var(--border);padding-top:6px;">${lead.notes}</div>`:''}
+        </div>`;
+      }).join(''):'<div style="padding:16px 10px;text-align:center;font-size:11px;color:var(--t3)">Empty</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+function advanceLead(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  const si=STAGES.findIndex(s=>s.k===l.stage);
+  if(si<STAGES.length-1){l.stage=STAGES[si+1].k;saveLeads();renderLeads();toast('Moved to '+STAGES[si+1].l,'ok');}
+}
+function deleteLead(id){
+  if(!confirm('Delete this lead?'))return;
+  leads=leads.filter(l=>l.id!==id);saveLeads();renderLeads();toast('Lead deleted','ok');
+}
+function convertLeadToBooking(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  setServiceDropdown('f-service','f-service-other',l.service||'');
+  $('f-total').value=l.budget||'';
+  $('f-deposit').value='';$('f-date').value='';$('f-time').value='';
+  $('f-status').value='upcoming';
+  $('f-contact').value=l.contact||l.name||'';
+  $('f-notes').value=l.notes||'';
+  editId=null;$('modal-title').textContent='New Booking (from lead)';
+  $('modal').classList.remove('hidden');
+  // remove lead after save
+  window._convertingLeadId=id;
+}
+
+let editLeadId=null;
+function openAddLead(){
+  editLeadId=null;
+  $('lead-modal-title').textContent='New Lead';
+  $('lf-name').value='';$('lf-budget').value='';$('lf-contact').value='';$('lf-notes').value='';
+  $('lf-service').value='';$('lf-service-other').value='';$('lf-service-other').style.display='none';
+  $('lf-stage').value='inquired';$('lf-source').value='';
+  $('lead-modal').classList.remove('hidden');
+}
+function editLead(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  editLeadId=id;
+  $('lead-modal-title').textContent='Edit Lead';
+  $('lf-name').value=l.name||'';
+  setServiceDropdown('lf-service','lf-service-other',l.service||'');
+  $('lf-budget').value=l.budget||'';$('lf-stage').value=l.stage||'inquired';
+  $('lf-contact').value=l.contact||'';$('lf-notes').value=l.notes||'';
+  $('lf-source').value=l.source||'';
+  $('lead-modal').classList.remove('hidden');
+}
+function saveLead(){
+  const name=$('lf-name').value.trim();
+  if(!name){toast('Name required','err');return;}
+  const service=getServiceValue('lf-service','lf-service-other');
+  const existing=editLeadId?leads.find(l=>l.id===editLeadId):null;
+  const lead={
+    id:editLeadId||('lead_'+Date.now()),
+    name,service,
+    budget:$('lf-budget').value,
+    stage:$('lf-stage').value,
+    contact:$('lf-contact').value.trim(),
+    notes:$('lf-notes').value.trim(),
+    source:$('lf-source').value,
+    lastTouched:existing?.lastTouched||new Date().toISOString()
+  };
+  if(editLeadId){const i=leads.findIndex(l=>l.id===editLeadId);if(i!==-1)leads[i]=lead;}
+  else leads.unshift(lead);
+  saveLeads();closeLeadModal();renderLeads();toast('Lead saved','ok');
+}
+function touchLead(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  l.lastTouched=new Date().toISOString();
+  saveLeads();renderLeads();toast('Marked as touched ✓','ok');
+}
+function closeLeadModal(){$('lead-modal').classList.add('hidden');editLeadId=null;}
+
+// ── PAYMENT MODAL ──────────────────────────────────────────────────────────
+let payId=null,payMethod='cashapp';
+function openPayModal(id){
+  const r=data.find(x=>x._id==id||x._id===id);if(!r)return;
+  payId=r._id;
+  const b=bal(r);
+  $('pay-booking-info').innerHTML=`<strong>${strip(r.service)}</strong><br>Total: ${fmt(r.total)} &bull; Paid: ${fmt(r.deposit)} &bull; <span style="color:var(--red)">Balance: ${fmt(b)}</span>`;
+  $('pay-amount').value=b>0?b:'';
+  $('pay-note').value='';
+  $('pay-preview').style.display='none';
+  selPM('cashapp');
+  $('pay-modal').classList.remove('hidden');
+  updatePayPreview();
+}
+function selPM(m){
+  payMethod=m;
+  ['cashapp','zelle','cash'].forEach(k=>{
+    const el=$('pm-'+k);if(el)el.classList.toggle('active',k===m);
+  });
+}
+function updatePayPreview(){
+  const amt=parseFloat($('pay-amount').value)||0;
+  if(!payId||amt<=0){$('pay-preview').style.display='none';return;}
+  const r=data.find(x=>x._id==payId||x._id===payId);if(!r)return;
+  const newDep=(parseFloat(r.deposit)||0)+amt;
+  const newBal=Math.max(0,(parseFloat(r.total)||0)-newDep);
+  $('pay-preview').style.display='block';
+  $('pay-preview').innerHTML=`<span style="color:var(--t2)">After this payment:</span> Deposit ${fmt(newDep)} &bull; Balance <span style="color:${newBal<=0?'var(--green)':'var(--red)'}">${newBal<=0?'PAID IN FULL':fmt(newBal)}</span>`;
+}
+function savePayment(){
+  const amt=parseFloat($('pay-amount').value)||0;
+  if(amt<=0){toast('Enter an amount','err');return;}
+  const idx=data.findIndex(x=>x._id==payId||x._id===payId);if(idx===-1)return;
+  const r=data[idx];
+  const newDep=Math.min((parseFloat(r.deposit)||0)+amt,(parseFloat(r.total)||0));
+  data[idx]={...r,deposit:newDep.toString(),balance:(Math.max(0,(parseFloat(r.total)||0)-newDep)).toString()};
+  // log payment
+  if(!payments[payId])payments[payId]=[];
+  payments[payId].push({amount:amt,method:payMethod,note:$('pay-note').value,date:new Date().toISOString()});
+  savePayments();saveData();
+  closePayModal();updateCounts();
+  if(curP==='dashboard')renderDash();else renderTable(curP);
+  const newBal=bal(data[idx]);
+  toast(newBal<=0?'Paid in full! &#10003;':'Payment logged &#10003;','ok');
+}
+function closePayModal(){$('pay-modal').classList.add('hidden');payId=null;}
+
+// ── INLINE SERVICE EDITOR ──────────────────────────────────────────────────
+let _svcPickerEl=null;
+function closeSvcPicker(){
+  if(_svcPickerEl){_svcPickerEl.remove();_svcPickerEl=null;}
+}
+document.addEventListener('click',()=>closeSvcPicker());
+function editSvcInline(tagEl,id){
+  closeSvcPicker();
+  const groups=[
+    {label:'🎬 Music Video',opts:['🎬 Music Video (Run & Gun)','🎥 Music Video (Full Production)','🎞️ Music Video (Reels)','🎦 Music Video (Cinematic)']},
+    {label:'📸 Photoshoot',opts:['🏙️ Photoshoot (Studio)','📸 Photoshoot (Event)','🌆 Photoshoot (Lifestyle)']},
+    {label:'🔥🎙️ Mic Performance',opts:['🔥🎙️ Mic Performance (Basic Performance Package)','🔥🎙️ Mic Performance (Pro Performance Package)','🔥🎙️ Mic Performance (Out Of State Package)']},
+    {label:'👔 Event',opts:['👔 Event (Prom)','💍 Event (Wedding)']},
+  ];
+  const picker=document.createElement('div');
+  picker.className='svc-inline-picker';
+  picker.style.position='fixed';
+  // position relative to the tag
+  const rect=tagEl.getBoundingClientRect();
+  picker.style.top=(rect.bottom+6)+'px';
+  picker.style.left=rect.left+'px';
+  groups.forEach(g=>{
+    const head=document.createElement('div');
+    head.className='svc-inline-head';head.textContent=g.label;picker.appendChild(head);
+    g.opts.forEach(opt=>{
+      const el=document.createElement('div');
+      el.className='svc-inline-opt';el.textContent=opt;
+      el.onclick=(e)=>{
+        e.stopPropagation();
+        const r=data.find(x=>x._id===id||x._id==id);
+        if(r){
+          const clean=opt.replace(/^[^A-Za-z]+/,'').trim();r.service=clean||opt;
+          saveData();
+          closeSvcPicker();
+          if(curP==='dashboard')renderDash();else renderTable(curP);
+          toast('Service updated ✓','ok');
+        }
+      };
+      picker.appendChild(el);
+    });
+  });
+  document.body.appendChild(picker);
+  _svcPickerEl=picker;
+  // flip upward if picker would be cut off at bottom of viewport
+  const ph=picker.getBoundingClientRect().height||280;
+  const spaceBelow=window.innerHeight-(rect.bottom+6);
+  if(spaceBelow<ph){
+    picker.style.top=(rect.top-ph-4)+'px';
+  }
+}
+
+// ── DRAWER ─────────────────────────────────────────────────────────────────
+function openDrawer(id){
+  const r=data.find(x=>x._id==id||x._id===id);if(!r)return;
+  const[sc,si]=svc(r.service||'');const b=bal(r);const ps=pst(r);
+  const bm={paid:'b-paid',partial:'b-part',unpaid:'b-unp'};
+  const bt={paid:'Fully Paid &#10003;',partial:'Balance Still Due',unpaid:'Deposit Pending'};
+  const stc={upcoming:'var(--blue)',tbd:'var(--yellow)',completed:'var(--green)'};
+  const stl={upcoming:'Upcoming',tbd:'Needs Date',completed:'Completed'};
+  // payment history
+  const plog=payments[r._id]||[];
+  const plogHTML=plog.length?`<div class="divider"></div>
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t2);margin-bottom:8px;">Payment Log</div>
+    ${plog.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:11px;">
+      <span style="color:var(--t2)">${p.method||''} &bull; ${new Date(p.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+      <span style="color:var(--green);font-weight:800">${fmt(p.amount)}</span>
+    </div>${p.note?`<div style="font-size:10px;color:var(--t3);margin-bottom:4px;">${p.note}</div>`:''}`).join('')}`:'';
+  $('drw-body').innerHTML=`
+    <div style="margin-bottom:12px"><span class="stag ${sc}" style="font-size:13px;padding:5px 12px">${si} ${svcCat(r.service||'')}</span></div>
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:${stc[r._st]}18;color:${stc[r._st]};font-size:11px;font-weight:800;margin-bottom:14px">
+      <span style="width:5px;height:5px;border-radius:50%;background:${stc[r._st]}"></span>${stl[r._st]}
+    </div>
+    <div class="money-row">
+      <div class="mbox"><div class="mbox-l">Total</div><div class="mbox-v am-t">${fmt(r.total)}</div></div>
+      <div class="mbox"><div class="mbox-l">Paid</div><div class="mbox-v am-d">${fmt(r.deposit)}</div></div>
+      <div class="mbox"><div class="mbox-l">Balance</div><div class="mbox-v ${b<=0?'am-c':'am-b'}">${b>0?fmt(b):'&#10003;'}</div></div>
+    </div>
+    <span class="badge ${bm[ps]}" style="font-size:11px;padding:4px 10px;margin-bottom:14px;display:inline-block">${bt[ps]}</span>
+    ${plogHTML}
+    <div class="divider"></div>
+    <div class="df"><div class="df-label">Date</div><div class="df-val">${dpill(r.date,r._st)}</div></div>
+    <div class="df"><div class="df-label">Time</div><div class="df-val">${r.time||'TBD'}</div></div>
+    <div class="divider"></div>
+    <div class="df"><div class="df-label">Contact</div><div class="df-val">${fmtCFull(r.contact)||'&#8212;'}</div></div>
+    ${r.notes?`<div class="divider"></div><div class="df"><div class="df-label">Notes</div><div class="df-val">${r.notes}</div></div>`:''}
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${b>0?`<button class="btn btn-green" style="flex:1" onclick="openPayModal('${r._id}');closeDrawer()">&#36; Log Payment</button>`:''}
+      <button class="btn btn-ghost" style="flex:1" onclick="openEdit('${r._id}');closeDrawer()">&#9999; Edit</button>
+      <button class="btn" style="flex:1;background:rgba(240,82,82,.1);color:var(--red);border:1px solid rgba(240,82,82,.2)" onclick="delRow('${r._id}');closeDrawer()">&#128465;</button>
+    </div>`;
+  $('drw-overlay').classList.remove('hidden');
+  $('drw').classList.remove('hidden');
+}
+function closeDrawer(){$('drw-overlay').classList.add('hidden');$('drw').classList.add('hidden');}
+
+// ── ADD / EDIT BOOKING ─────────────────────────────────────────────────────
+let editId=null;
+// ── SERVICE DROPDOWN HELPER ─────────────────────────────────────────────────
+const SERVICE_OPTIONS=['Music Video (Run & Gun)','Music Video (Full Production)','Music Video (Reels)','Music Video (Cinematic)','Photoshoot (Studio)','Photoshoot (Event)','Photoshoot (Lifestyle)','Mic Performance (Basic Performance Package)','Mic Performance (Pro Performance Package)','Mic Performance (Out Of State Package)','Event (Prom)','Event (Wedding)'];
+function toggleServiceOther(selId,otherId){
+  const sel=$(selId),oth=$(otherId);if(!sel||!oth)return;
+  oth.style.display=sel.value==='Other'?'block':'none';
+  if(sel.value!=='Other')oth.value='';
+}
+function setServiceDropdown(selId,otherId,val){
+  const sel=$(selId),oth=$(otherId);if(!sel)return;
+  if(!val){sel.value='';oth.style.display='none';return;}
+  if(SERVICE_OPTIONS.includes(val)){sel.value=val;oth.style.display='none';}
+  else{sel.value='Other';oth.value=val;oth.style.display='block';}
+}
+function getServiceValue(selId,otherId){
+  const sel=$(selId),oth=$(otherId);if(!sel)return'';
+  return sel.value==='Other'?(oth?oth.value.trim():''):sel.value;
+}
+
+function openAdd(){
+  editId=null;$('modal-title').textContent='New Booking';
+  $('f-service').value='';$('f-service-other').value='';$('f-service-other').style.display='none';
+  ['total','deposit','time','contact','notes'].forEach(k=>{const el=$('f-'+k);if(el)el.value='';});
+  $('f-date').value='';$('f-status').value='upcoming';
+  $('modal').classList.remove('hidden');
+}
+function openEdit(id){
+  const r=data.find(x=>x._id==id||x._id===id);if(!r)return;
+  editId=r._id;$('modal-title').textContent='Edit Booking';
+  setServiceDropdown('f-service','f-service-other',r.service||'');
+  $('f-total').value=r.total||'';$('f-deposit').value=r.deposit||'';
+  const dt=new Date(r.date);$('f-date').value=!isNaN(dt.getTime())?dt.toISOString().split('T')[0]:'';
+  $('f-time').value=r.time||'';$('f-status').value=r._st||'upcoming';
+  $('f-contact').value=r.contact||'';$('f-notes').value=r.notes||'';
+  $('modal').classList.remove('hidden');
+}
+function closeModal(){$('modal').classList.add('hidden');}
+function saveModal(){
+  const service=getServiceValue('f-service','f-service-other');
+  if(!service){toast('Service required','err');return;}
+  const row={service,total:$('f-total').value,deposit:$('f-deposit').value,balance:'',
+    date:$('f-date').value,time:$('f-time').value.trim(),
+    contact:$('f-contact').value.trim(),notes:$('f-notes').value.trim(),_st:$('f-status').value};
+  if(editId===null){
+    row._id='b_'+Date.now();
+    // if converting from a lead, tag the client name so it always resolves correctly
+    if(window._convertingLeadId){
+      const srcLead=leads.find(l=>l.id===window._convertingLeadId);
+      if(srcLead&&srcLead.name){row._clientName=srcLead.name;}
+    }
+    data.unshift(row);
+    toast('Booking added &#10003;','ok');
+  }else{const i=data.findIndex(x=>x._id==editId||x._id===editId);if(i!==-1)data[i]={...data[i],...row};toast('Updated &#10003;','ok');}
+  // handle lead conversion — remove from potential clients list
+  if(window._convertingLeadId){
+    const converted=leads.find(l=>l.id===window._convertingLeadId);
+    leads=leads.filter(l=>l.id!==window._convertingLeadId);
+    saveLeads();
+    delete window._convertingLeadId;
+    if(converted)toast(`${converted.name} moved to Clients &#10003;`,'ok');
+  }
+  saveData();closeModal();updateCounts();
+  if(curP==='dashboard')renderDash();else renderTable(curP);
+}
+function delRow(id){
+  if(!confirm('Delete this booking?'))return;
+  data=data.filter(r=>r._id!=id&&r._id!==id);
+  saveData();toast('Deleted','ok');updateCounts();
+  if(curP==='dashboard')renderDash();else renderTable(curP);
+}
+
+// ── CSV EXPORT ─────────────────────────────────────────────────────────────
+function exportCSV(){
+  const cols=['service','total','deposit','balance','date','time','contact','notes','_st'];
+  const hdr=cols.join(',');
+  const rows=data.map(r=>cols.map(c=>{
+    const v=(r[c]||'').toString().replace(/"/g,'""');
+    return`"${v}"`;
+  }).join(','));
+  const csv=[hdr,...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download='Scheduled_Client_CRM_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();URL.revokeObjectURL(url);
+  toast('CSV exported &#8595;','ok');
+}
+
+function triggerImport(){
+  document.getElementById('import-file-input').value='';
+  document.getElementById('import-file-input').click();
+}
+function importCSV(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const lines=e.target.result.split('\n').filter(l=>l.trim());
+      if(lines.length<2){toast('CSV appears empty','err');return;}
+      const headers=lines[0].split(',').map(h=>h.replace(/^"|"$/g,'').trim());
+      const required=['service','_st'];
+      for(const r of required){
+        if(!headers.includes(r)){toast('Invalid CSV format — missing column: '+r,'err');return;}
+      }
+      const imported=[];
+      for(let i=1;i<lines.length;i++){
+        const vals=[];
+        let cur='',inQ=false;
+        for(let c=0;c<lines[i].length;c++){
+          const ch=lines[i][c];
+          if(ch==='"'&&!inQ){inQ=true;}
+          else if(ch==='"'&&inQ&&lines[i][c+1]==='"'){cur+='"';c++;}
+          else if(ch==='"'&&inQ){inQ=false;}
+          else if(ch===','&&!inQ){vals.push(cur);cur='';}
+          else{cur+=ch;}
+        }
+        vals.push(cur);
+        const row={};
+        headers.forEach((h,idx)=>{row[h]=vals[idx]||'';});
+        row._id='b_'+Date.now()+'_'+i;
+        // restore _clientName if present
+        imported.push(row);
+      }
+      if(!imported.length){toast('No rows found in CSV','err');return;}
+      // Confirm before overwriting
+      if(!confirm('Import '+imported.length+' bookings? This will REPLACE all current data.')){return;}
+      data=imported;
+      saveData();
+      if(curP==='dashboard')renderDash();else renderTable(curP);
+      toast('Imported '+imported.length+' bookings ✓','ok');
+    }catch(err){
+      toast('Import failed: '+err.message,'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg,type){
+  const t=$('toast');t.innerHTML=msg;t.className='show '+(type||'ok');
+  setTimeout(()=>t.className='',2800);
+}
+
+// ── KEYBOARD ───────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeDrawer();closePayModal();closeLeadModal();closeClientModal();closeMiniDayPopup();}
+});
+
+// ── CALENDAR ───────────────────────────────────────────────────────────────
+let calYear=TODAY.getFullYear(), calMonth=TODAY.getMonth();
+
+function calNav(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function calGoToday(){calYear=TODAY.getFullYear();calMonth=TODAY.getMonth();renderCalendar();}
+
+function renderCalendar(){
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  $('cal-title').textContent=MONTHS[calMonth]+' '+calYear;
+
+  // Build date→bookings map for this month view
+  const firstDay=new Date(calYear,calMonth,1);
+  const lastDay=new Date(calYear,calMonth+1,0);
+  const startCell=new Date(firstDay);startCell.setDate(startCell.getDate()-firstDay.getDay());
+  const endCell=new Date(lastDay);endCell.setDate(endCell.getDate()+(6-lastDay.getDay()));
+
+  // index bookings by YYYY-MM-DD
+  const byDate={};
+  data.forEach(r=>{
+    if(!r.date||r.date==='TBD'||r.date==='')return;
+    const dt=parseLocalDate(r.date);if(!dt)return;
+    // build key from local date parts to avoid UTC shift
+    const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    if(!byDate[key])byDate[key]=[];
+    byDate[key].push(r);
+  });
+
+  // Legend
+  const legendItems=[
+    {c:'sv',l:'Music Video',col:'var(--blue)'},
+    {c:'sm',l:'Mic Performance',col:'var(--purple)'},
+    {c:'sph',l:'Photoshoot',col:'var(--green)'},
+    {c:'spv',l:'Event',col:'var(--yellow)'},
+    {c:'sw',l:'Wedding',col:'var(--gold2)'},
+    {c:'so',l:'Other',col:'var(--t2)'},
+  ];
+  $('cal-legend').innerHTML=legendItems.map(x=>`<div style="display:flex;align-items:center;gap:4px;font-size:10px;color:${x.col};font-weight:700;"><span style="width:8px;height:8px;border-radius:2px;background:${x.col};opacity:.5;display:inline-block;"></span>${x.l}</div>`).join('');
+
+  // Header row
+  let html='<div class="cal-dow">'+DAYS.map(d=>`<div class="cal-dow-cell">${d}</div>`).join('')+'</div>';
+  html+='<div class="cal-body">';
+
+  const cur=new Date(startCell);
+  while(cur<=endCell){
+    const key=cur.toISOString().split('T')[0];
+    const day=cur.getDate();
+    const inMonth=cur.getMonth()===calMonth;
+    const isToday=cur.toDateString()===TODAY.toDateString();
+    const bookings=byDate[key]||[];
+    const hasB=bookings.length>0;
+
+    let cls='cal-cell';
+    if(!inMonth)cls+=' other-month';
+    if(isToday)cls+=' today';
+    if(hasB)cls+=' has-bookings';
+
+    const dayHTML=`<div class="cal-day">${day}</div>`;
+    const MAX_SHOW=3;
+    const eventsHTML=bookings.slice(0,MAX_SHOW).map(r=>{
+      const[sc]=svc(r.service||'');
+      return`<div class="cal-event ${sc}">${strip(r.service)}</div>`;
+    }).join('');
+    const moreHTML=bookings.length>MAX_SHOW?`<div class="cal-more">+${bookings.length-MAX_SHOW} more</div>`:'';
+
+    const dataAttr=hasB?` data-calkey="${key}"`:'';
+    const clickAttr=hasB?` onclick="calDayClick('${key}')"`:'';
+
+    html+=`<div class="${cls}"${dataAttr}${clickAttr}>${dayHTML}${eventsHTML}${moreHTML}</div>`;
+    cur.setDate(cur.getDate()+1);
+  }
+  html+='</div>';
+  $('cal-grid').innerHTML=html;
+  $('cal-detail').style.display='none';
+}
+
+function calDayClick(key){
+  const bookings=(data.filter(r=>{
+    if(!r.date||r.date==='TBD')return false;
+    const dt=new Date(r.date);if(isNaN(dt.getTime()))return false;
+    return dt.toISOString().split('T')[0]===key;
+  }));
+  if(!bookings.length)return;
+  const d=new Date(key);
+  $('cal-detail-title').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' — '+bookings.length+' booking'+(bookings.length>1?'s':'');
+  $('cal-detail-body').innerHTML=`<table style="table-layout:fixed;width:100%;"><colgroup><col class="c-svc"><col class="c-detail"><col class="c-time"><col class="c-money"><col class="c-money"><col class="c-contact"><col class="c-notes"></colgroup>
+    <thead><tr><th>Service</th><th>Detail</th><th>Time</th><th>Total</th><th>Balance</th><th>Contact</th><th>Notes</th></tr></thead>
+    <tbody>${bookings.map(r=>{
+      const[sc,si]=svc(r.service||'');const b=bal(r);
+      return`<tr onclick="openDrawer('${r._id}')">
+        <td><span class="stag ${sc} svc-editable" title="Click to change service" onclick="event.stopPropagation();editSvcInline(this,'${r._id}')">${si} ${svcCat(r.service||'')}</span></td>
+        <td class="td-detail"><span class="dtag">${svcDetail(r.service||'')}</span></td>
+        <td class="td-time">${r.time||'&#8212;'}</td>
+        <td><span class="am am-t">${fmt(r.total)}</span></td>
+        <td><span class="am ${b<=0?'am-c':'am-b'}">${b>0?fmt(b):'&#10003;'}</span></td>
+        <td class="contact">${fmtC(r.contact)}</td>
+        <td style="max-width:120px;font-size:11px;color:var(--t2)">${r.notes||'&#8212;'}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+  $('cal-detail').style.display='block';
+  $('cal-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── PRIVACY MODE ──────────────────────────────────────────────────────────
+let privacyOn=false;
+function togglePrivacy(){
+  privacyOn=!privacyOn;
+  document.body.classList.toggle('privacy-on',privacyOn);
+  const btn=$('privacy-btn');
+  if(btn)btn.innerHTML=privacyOn?'&#128065; Show':'&#128065; Hide';
+  document.querySelectorAll('.priv-val').forEach(el=>{
+    el.classList.toggle('priv-blur',privacyOn);
+  });
+}
+
+// ── BOOT ───────────────────────────────────────────────────────────────────
+renderDash();
+// On boot: pull from Supabase. If DB is empty, seed it with local data.
+setTimeout(()=>pullFromSheets(),800);
+</script>
+</body>
+</html>
