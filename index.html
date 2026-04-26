@@ -1116,16 +1116,12 @@ function loadData(){
 function saveData(){
   // Save locally first (instant)
   try{localStorage.setItem(LS_KEY,JSON.stringify(data));}catch(e){}
-  // Debounce push to Supabase — 2s after last change
+  // Debounce push to Supabase — 1.5s after last change
   showSyncStatus('saving');
   clearTimeout(_syncTimer);
   _syncTimer=setTimeout(async()=>{
-    try{
-      await sbPushAll();
-    }catch(e){
-      showSyncStatus('error');
-    }
-  },2000);
+    await sbPushAll();
+  },1500);
 }
 function loadLeads(){
   try{const s=localStorage.getItem(LS_LEADS);if(s)return JSON.parse(s);}catch(e){}
@@ -2550,8 +2546,15 @@ function togglePrivacy(){
 
 // ── BOOT ───────────────────────────────────────────────────────────────────
 renderDash();
-// On boot: pull from Supabase. If DB is empty, seed it with local data.
+// On boot: pull from Supabase
 setTimeout(()=>pullFromSheets(),800);
+
+// Re-pull every time the page becomes visible (switching devices/tabs)
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    pullFromSheets();
+  }
+});
 </script>
 </body>
 </html>
